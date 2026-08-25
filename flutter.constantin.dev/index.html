@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter for iOS &amp; Android developers — a study companion</title>
+<meta name="description" content="An interactive, self-paced companion for learning Flutter when you already build native mobile apps. Foundations first, then twelve progressive modules with exercises and quizzes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+/* Set the theme before first paint so there is no flash of the wrong palette. */
+(function () {
+  try {
+    var saved = localStorage.getItem('flutterbook.theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+      return;
+    }
+  } catch (e) { /* storage blocked — fall through to the browser preference */ }
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+})();
+</script>
+<style>
+/* ============================================================
+   TOKENS
+   The five accent colours are a legend, not decoration. Each
+   one means exactly one thing on every page, in every diagram:
+     --widget   a Widget — an immutable description of UI
+     --state    the mutable State that setState rebuilds from
+     --element  an Element — the live instance / BuildContext
+     --bad      an anti-pattern, or an exception at runtime
+     --good     the idiomatic way
+   ============================================================ */
+:root {
+  --bg:      #EEF1F5;
+  --bg-2:    #E4E8EE;
+  --bg-3:    #F9FAFC;
+  --ink:     #10151C;
+  --ink-2:   #414A56;
+  --ink-3:   #727C8A;
+  --rule:    #D4D9E1;
+  --rule-2:  #BAC2CD;
+
+  --widget:  #1667C4;
+  --state:   #B5601A;
+  --element: #6D3FB0;
+  --bad:     #B3243B;
+  --good:    #2C763F;
+
+  --widget-wash:  #1667C412;
+  --state-wash:   #B5601A12;
+  --element-wash: #6D3FB012;
+  --bad-wash:     #B3243B10;
+  --good-wash:    #2C763F10;
+
+  --display: 'Space Grotesk', 'Helvetica Neue', sans-serif;
+  --body: 'Fraunces', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --r: 5px;
+  --measure: 68ch;
+  --rail: 260px;
+}
+[data-theme="dark"] {
+  --bg:      #0E1116;
+  --bg-2:    #161B22;
+  --bg-3:    #090C10;
+  --ink:     #E7ECF2;
+  --ink-2:   #AEB7C2;
+  --ink-3:   #7B8593;
+  --rule:    #232A33;
+  --rule-2:  #343D48;
+
+  --widget:  #4C9BF0;
+  --state:   #E0954A;
+  --element: #B58BE8;
+  --bad:     #F0687E;
+  --good:    #6FC285;
+
+  --widget-wash:  #4C9BF01A;
+  --state-wash:   #E0954A1A;
+  --element-wash: #B58BE81A;
+  --bad-wash:     #F0687E14;
+  --good-wash:    #6FC28514;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.62;
+  font-optical-sizing: auto;
+  -webkit-text-size-adjust: 100%;
+  text-underline-offset: .18em;
+}
+
+/* ---------- type ---------- */
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4.1rem); }
+h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); }
+h3 { font-size: 1.24rem; letter-spacing: -.01em; }
+h4 { font-size: 1rem; font-weight: 600; }
+p { margin: 0 0 1.05em; max-width: var(--measure); }
+a { color: var(--widget); text-decoration-thickness: 1px; }
+strong { font-weight: 600; color: var(--ink); }
+em { font-style: italic; }
+ul, ol { max-width: var(--measure); padding-left: 1.25em; margin: 0 0 1.05em; }
+li { margin-bottom: .38em; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: .68rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .16em; color: var(--ink-3);
+  margin: 0 0 .7rem;
+}
+.lede { font-size: 1.16rem; color: var(--ink-2); }
+.small { font-size: .92rem; color: var(--ink-2); }
+
+code, kbd, samp { font-family: var(--mono); font-size: .86em; }
+p code, li code, td code, summary code, h3 code, .kv code {
+  background: var(--bg-2); border: 1px solid var(--rule);
+  border-radius: 3px; padding: .06em .3em; white-space: nowrap;
+}
+[data-theme="dark"] p code, [data-theme="dark"] li code,
+[data-theme="dark"] td code, [data-theme="dark"] summary code,
+[data-theme="dark"] .kv code { background: var(--bg-3); }
+
+/* semantic inline tokens — the legend, applied in prose */
+.t-widget  { color: var(--widget);  font-weight: 500; }
+.t-state   { color: var(--state);   font-weight: 500; }
+.t-element { color: var(--element); font-weight: 500; }
+.t-bad     { color: var(--bad);     font-weight: 500; }
+.t-good    { color: var(--good);    font-weight: 500; }
+
+/* ---------- skip link ---------- */
+.skip {
+  position: fixed; top: -100px; left: 12px; z-index: 90;
+  background: var(--ink); color: var(--bg); padding: .6rem 1rem;
+  border-radius: var(--r); font-family: var(--mono); font-size: .8rem;
+}
+.skip:focus { top: 12px; }
+
+/* ---------- scroll progress hairline ---------- */
+#scrollbar {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+  background: var(--widget); z-index: 60; transition: width .08s linear;
+}
+
+/* ---------- top bar ---------- */
+header.bar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.bar-in {
+  max-width: 1320px; margin: 0 auto; padding: .6rem 1.25rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.brand {
+  font-family: var(--mono); font-size: .78rem; font-weight: 700;
+  letter-spacing: .04em; color: var(--ink); text-decoration: none;
+  display: flex; align-items: baseline; gap: .5rem; white-space: nowrap;
+}
+.brand span { color: var(--widget); }
+.bar-spacer { flex: 1; }
+
+.stat {
+  font-family: var(--mono); font-size: .72rem; color: var(--ink-2);
+  display: flex; align-items: center; gap: .45rem; white-space: nowrap;
+}
+.stat b { color: var(--ink); font-weight: 700; }
+.meter {
+  width: 92px; height: 6px; background: var(--bg-2);
+  border: 1px solid var(--rule); border-radius: 99px; overflow: hidden;
+}
+.meter i { display: block; height: 100%; width: 0%; background: var(--good); transition: width .35s ease; }
+
+button, .btn {
+  font-family: var(--mono); font-size: .74rem; font-weight: 500;
+  color: var(--ink); background: var(--bg-2);
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  padding: .46rem .7rem; cursor: pointer; touch-action: manipulation;
+  transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+button:hover, .btn:hover { border-color: var(--ink-3); }
+button:disabled { opacity: .42; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--widget); outline-offset: 2px; }
+
+#navToggle { display: none; }
+
+/* ---------- layout ---------- */
+.shell { max-width: 1320px; margin: 0 auto; padding: 0 1.25rem; display: flex; gap: 2.5rem; }
+.rail { width: var(--rail); flex: 0 0 var(--rail); padding: 2.2rem 0 4rem; }
+.rail-sticky { position: sticky; top: 74px; max-height: calc(100vh - 90px); overflow-y: auto; padding-right: .5rem; }
+main { flex: 1 1 auto; min-width: 0; padding: 2.2rem 0 6rem; }
+
+/* ---------- rail nav ---------- */
+.rail h5 {
+  font-family: var(--mono); font-size: .66rem; text-transform: uppercase;
+  letter-spacing: .16em; color: var(--ink-3); margin: 0 0 .6rem; font-weight: 500;
+}
+.rail nav { border-left: 1px solid var(--rule); margin-bottom: 2rem; }
+.rail a {
+  display: flex; gap: .6rem; align-items: baseline;
+  padding: .28rem 0 .28rem .8rem; margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-family: var(--mono); font-size: .74rem; line-height: 1.35;
+  color: var(--ink-2); text-decoration: none;
+}
+.rail a:hover { color: var(--ink); }
+.rail a .n { color: var(--ink-3); flex: 0 0 1.5rem; font-size: .68rem; }
+.rail a.on { color: var(--widget); border-left-color: var(--widget); }
+.rail a.on .n { color: var(--widget); }
+.rail a.done .n::after { content: '✓'; margin-left: .1rem; color: var(--good); }
+
+.legend { border: 1px solid var(--rule); border-radius: var(--r); padding: .85rem .9rem; background: var(--bg-2); }
+.legend dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .35rem .6rem; align-items: baseline; }
+.legend dt { width: 10px; height: 10px; border-radius: 2px; align-self: center; }
+.legend dd { margin: 0; font-family: var(--mono); font-size: .68rem; color: var(--ink-2); line-height: 1.3; }
+
+/* ---------- sections ---------- */
+section { margin-bottom: 4.5rem; scroll-margin-top: 84px; }
+.sec-head { border-top: 2px solid var(--ink); padding-top: 1rem; margin-bottom: 1.6rem; }
+.sec-head.part { border-top-color: var(--widget); }
+
+.objective {
+  border-left: 2px solid var(--widget); background: var(--widget-wash);
+  padding: .85rem 1.1rem; margin: 0 0 1.6rem; border-radius: 0 var(--r) var(--r) 0;
+  max-width: var(--measure);
+}
+.objective .eyebrow { margin-bottom: .25rem; color: var(--widget); }
+.objective p { margin: 0; font-size: 1.02rem; }
+
+/* ---------- code ---------- */
+pre {
+  font-family: var(--mono); font-size: .8rem; line-height: 1.65;
+  background: var(--bg-3); border: 1px solid var(--rule);
+  border-radius: var(--r); padding: .9rem 1rem; margin: 0 0 1.2rem;
+  overflow-x: auto; tab-size: 2;
+}
+pre code { font-size: inherit; background: none; border: 0; padding: 0; white-space: pre; }
+.code-wrap { margin-bottom: 1.2rem; max-width: 760px; }
+.code-wrap pre { margin-bottom: 0; border-radius: 0 0 var(--r) var(--r); border-top: 0; }
+.code-tag {
+  font-family: var(--mono); font-size: .66rem; text-transform: uppercase;
+  letter-spacing: .12em; padding: .3rem .7rem; border: 1px solid var(--rule);
+  border-radius: var(--r) var(--r) 0 0; background: var(--bg-2); color: var(--ink-3);
+  display: flex; justify-content: space-between; gap: 1rem;
+}
+.code-wrap.ok .code-tag  { color: var(--good); border-color: var(--good); background: var(--good-wash); }
+.code-wrap.ok pre        { border-color: var(--good); }
+.code-wrap.no .code-tag  { color: var(--bad); border-color: var(--bad); background: var(--bad-wash); }
+.code-wrap.no pre        { border-color: var(--bad); }
+
+/* dart-ish syntax classes */
+.k  { color: var(--widget); }
+.f  { color: var(--element); }
+.s  { color: var(--good); }
+.n  { color: var(--state); }
+.c  { color: var(--ink-3); font-style: italic; }
+.ty { color: var(--ink); font-weight: 500; }
+.a  { color: var(--state); font-weight: 500; }
+
+/* THE SIGNATURE: a Flutter runtime exception, rendered the way the console prints it */
+.diag {
+  font-family: var(--mono); font-size: .76rem; line-height: 1.7;
+  background: var(--bg-3); border: 1px solid var(--rule);
+  border-left: 3px solid var(--bad); border-radius: 0 var(--r) var(--r) 0;
+  padding: .85rem 1rem; margin: 0 0 1.2rem; overflow-x: auto;
+  color: var(--ink-2); max-width: 760px; white-space: pre;
+}
+.diag .err  { color: var(--bad); font-weight: 700; }
+.diag .rule { color: var(--state); font-weight: 700; }
+.diag .note { color: var(--widget); font-weight: 700; }
+.diag .hint { color: var(--good); font-weight: 700; }
+.diag .gut  { color: var(--ink-3); }
+
+/* ---------- cards & grids ---------- */
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); margin-bottom: 1.6rem; }
+.card {
+  background: var(--bg-2); border: 1px solid var(--rule);
+  border-radius: var(--r); padding: 1.05rem 1.15rem;
+}
+.card h3 { font-size: 1.04rem; margin-bottom: .45rem; }
+.card p:last-child { margin-bottom: 0; }
+.card .eyebrow { margin-bottom: .35rem; }
+.card p { max-width: none; font-size: .98rem; }
+
+.cmp { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 1.4rem; }
+.cmp > div { border: 1px solid var(--rule); border-radius: var(--r); padding: .95rem 1.05rem; background: var(--bg-2); }
+.cmp h4 { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin-bottom: .5rem; }
+.cmp p { max-width: none; font-size: .96rem; margin-bottom: 0; }
+.cmp pre { background: var(--bg-3); margin-bottom: 0; }
+
+table { border-collapse: collapse; width: 100%; max-width: 760px; margin: 0 0 1.4rem; font-size: .94rem; }
+th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); font-weight: 500; }
+
+/* ---------- figures ---------- */
+figure { margin: 0 0 1.6rem; max-width: 760px; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption {
+  font-family: var(--mono); font-size: .7rem; color: var(--ink-3);
+  line-height: 1.5; margin-top: .5rem; padding-left: .1rem;
+}
+.svg-lbl { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--ink-2); }
+.svg-lbl-s { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: var(--ink-3); }
+.svg-box { fill: var(--bg-2); stroke: var(--rule-2); }
+.svg-rule { stroke: var(--rule-2); }
+
+/* ---------- details ---------- */
+details {
+  border: 1px solid var(--rule); border-radius: var(--r);
+  background: var(--bg-2); margin: 0 0 1.3rem; max-width: 760px;
+}
+details[open] { background: var(--bg-2); }
+summary {
+  cursor: pointer; padding: .65rem .9rem; list-style: none;
+  font-family: var(--mono); font-size: .76rem; color: var(--widget);
+  display: flex; gap: .55rem; align-items: baseline;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: '+'; font-weight: 700; color: var(--ink-3); }
+details[open] summary::before { content: '–'; }
+summary:hover { color: var(--ink); }
+.det-body { padding: 0 .9rem .35rem; border-top: 1px solid var(--rule); padding-top: .85rem; }
+.det-body > *:last-child { margin-bottom: .8rem; }
+.det-body p, .det-body ul, .det-body ol { font-size: .96rem; }
+
+/* ---------- glossary ---------- */
+.gloss { border-top: 1px solid var(--rule); padding-top: 1rem; margin-bottom: 1.6rem; max-width: 760px; }
+.gloss .eyebrow { margin-bottom: .7rem; }
+.kv { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: .5rem 1rem; }
+.kv dt { font-family: var(--mono); font-size: .78rem; color: var(--ink); }
+.kv dd { margin: 0; font-size: .96rem; color: var(--ink-2); }
+@media (max-width: 560px) { .kv { grid-template-columns: 1fr; gap: .1rem .5rem; } .kv dd { margin-bottom: .7rem; } }
+
+/* ---------- exercise ---------- */
+.ex {
+  border: 1px solid var(--state); border-radius: var(--r);
+  background: var(--state-wash); padding: 1rem 1.15rem; margin: 0 0 1.6rem; max-width: 760px;
+}
+.ex .eyebrow { color: var(--state); margin-bottom: .45rem; }
+.ex h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+.ex .sol { display: none; border-top: 1px solid var(--rule-2); margin-top: .95rem; padding-top: .95rem; }
+.ex.open .sol { display: block; }
+.ex .sol > *:last-child { margin-bottom: 0; }
+
+/* ---------- quiz ---------- */
+.quiz { max-width: 760px; margin: 0 0 1.6rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--bg-2); }
+.quiz > .eyebrow { padding: .8rem .95rem 0; margin-bottom: 0; }
+.q { padding: .55rem .95rem 1rem; border-bottom: 1px solid var(--rule); }
+.q:last-of-type { border-bottom: 0; }
+.q .stem { font-weight: 500; margin: .3rem 0 .75rem; max-width: none; }
+.q .stem code { white-space: normal; }
+.opts { display: grid; gap: .4rem; margin-bottom: .8rem; }
+.opt {
+  display: flex; gap: .6rem; align-items: flex-start;
+  border: 1px solid var(--rule-2); border-radius: var(--r);
+  padding: .55rem .7rem; cursor: pointer; background: var(--bg);
+  font-size: .97rem; line-height: 1.45; touch-action: manipulation;
+  transition: border-color .12s ease, background .12s ease;
+}
+.opt:hover { border-color: var(--ink-3); }
+.opt input { margin: .35em 0 0; accent-color: var(--widget); flex: 0 0 auto; }
+.opt .mk { font-family: var(--mono); font-size: .78rem; color: var(--ink-3); flex: 0 0 1.1rem; padding-top: .1em; }
+.q.locked .opt { cursor: default; }
+.q.locked .opt.correct { border-color: var(--good); background: var(--good-wash); }
+.q.locked .opt.chosen-wrong { border-color: var(--bad); background: var(--bad-wash); }
+.q.locked .opt.correct .mk { color: var(--good); }
+.q.locked .opt.chosen-wrong .mk { color: var(--bad); }
+.q-actions { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.verdict { font-family: var(--mono); font-size: .72rem; font-weight: 700; }
+.verdict.y { color: var(--good); }
+.verdict.n { color: var(--bad); }
+.explain {
+  display: none; margin-top: .8rem; padding: .75rem .9rem;
+  border-left: 2px solid var(--widget); background: var(--widget-wash);
+  border-radius: 0 var(--r) var(--r) 0; font-size: .96rem;
+}
+.q.locked .explain { display: block; }
+.explain p { margin: 0; max-width: none; }
+.explain p + p { margin-top: .6rem; }
+
+/* ---------- hero ---------- */
+.hero { padding: 1.5rem 0 2.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 3rem; }
+.hero h1 { max-width: 20ch; margin-bottom: 1rem; }
+.hero h1 i { font-style: normal; color: var(--widget); }
+.hero .lede { max-width: 56ch; }
+.stepper { margin-top: 2rem; max-width: 760px; }
+.steps { display: flex; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; }
+.steps button { display: flex; gap: .5rem; align-items: baseline; }
+.steps button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.steps button[aria-selected="true"] .sn { color: var(--bg); opacity: .6; }
+.steps .sn { color: var(--ink-3); }
+.step-panel[hidden] { display: none; }
+.step-note { font-size: .98rem; color: var(--ink-2); max-width: 62ch; }
+
+/* ---------- misc ---------- */
+.pill {
+  display: inline-block; font-family: var(--mono); font-size: .64rem;
+  text-transform: uppercase; letter-spacing: .1em; padding: .18rem .45rem;
+  border-radius: 3px; border: 1px solid currentColor; vertical-align: .12em;
+}
+.pill.hard { color: var(--bad); }
+.pill.mid  { color: var(--state); }
+.pill.easy { color: var(--good); }
+.trap { border-left: 2px solid var(--bad); background: var(--bad-wash); padding: .8rem 1rem; border-radius: 0 var(--r) var(--r) 0; margin: 0 0 1.4rem; max-width: 760px; }
+.trap .eyebrow { color: var(--bad); margin-bottom: .3rem; }
+.trap p:last-child { margin-bottom: 0; }
+.trap p { max-width: none; font-size: .98rem; }
+
+footer { border-top: 1px solid var(--rule); padding: 2rem 0 4rem; }
+footer p { font-size: .92rem; color: var(--ink-3); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  #navToggle { display: inline-block; }
+  .shell { display: block; padding: 0 1.1rem; }
+  .rail {
+    width: auto; flex: none; padding: 0;
+    display: none; border-bottom: 1px solid var(--rule); padding: 1.1rem 0;
+  }
+  .rail.open { display: block; }
+  .rail-sticky { position: static; max-height: 46vh; }
+  main { padding-top: 1.6rem; }
+  .legend { display: none; }
+}
+@media (max-width: 620px) {
+  body { font-size: 17px; }
+  .bar-in { padding: .55rem .9rem; gap: .6rem; }
+  .brand .brand-long { display: none; }
+  .meter { width: 56px; }
+  pre { font-size: .74rem; }
+  .diag { font-size: .7rem; }
+  section { margin-bottom: 3.4rem; }
+}
+@media print {
+  header.bar, .rail, #scrollbar, .q-actions, button { display: none !important; }
+  .explain, .ex .sol { display: block !important; }
+  body { font-size: 11pt; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="scrollbar" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top">flutter<span>::</span>study<span class="brand-long">&nbsp;— for iOS &amp; Android devs</span></a>
+    <div class="bar-spacer"></div>
+    <div class="stat" title="Quiz questions answered">
+      <span>score <b id="scoreNum">0</b>/<span id="scoreTot">0</span></span>
+      <span class="meter" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meterFill"></i></span>
+    </div>
+    <button id="navToggle" aria-expanded="false" aria-controls="rail">Contents</button>
+    <button id="themeBtn" aria-live="polite">Dark</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail" id="rail">
+    <div class="rail-sticky">
+      <h5>Contents</h5>
+      <nav id="toc" aria-label="Course sections"></nav>
+      <h5>Colour legend</h5>
+      <div class="legend">
+        <dl>
+          <dt style="background:var(--widget)"></dt><dd>Widget — a description</dd>
+          <dt style="background:var(--state)"></dt><dd>State — mutable data</dd>
+          <dt style="background:var(--element)"></dt><dd>Element — live instance</dd>
+          <dt style="background:var(--bad)"></dt><dd>anti-pattern / exception</dd>
+          <dt style="background:var(--good)"></dt><dd>the idiomatic way</dd>
+        </dl>
+      </div>
+      <p class="small" style="margin-top:1.2rem;font-family:var(--mono);font-size:.68rem;line-height:1.5;color:var(--ink-3)">
+        Progress is saved in this browser only.<br>
+        <button id="resetBtn" style="margin-top:.5rem">Reset progress</button>
+      </p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div id="top" class="hero">
+      <p class="eyebrow">A study companion · Flutter for people who already ship native apps</p>
+      <h1>Stop mutating views. <i>Describe them instead.</i></h1>
+      <p class="lede">
+        On iOS and Android you build a screen once, keep references to its views, and reach back in to
+        change them. Flutter takes that habit away — and gives you something better in return. The whole
+        framework turns on one idea, so let's start with it, using code you could have written last week.
+      </p>
+
+      <div class="stepper" id="heroStepper">
+        <div class="steps" role="tablist" aria-label="The declarative shift">
+          <button role="tab" aria-selected="true" aria-controls="hs1" id="hst1"><span class="sn">01</span> What you write today</button>
+          <button role="tab" aria-selected="false" aria-controls="hs2" id="hst2"><span class="sn">02</span> What Flutter asks</button>
+          <button role="tab" aria-selected="false" aria-controls="hs3" id="hst3"><span class="sn">03</span> Why, and setState</button>
+        </div>
+
+        <div class="step-panel" id="hs1" role="tabpanel" aria-labelledby="hst1">
+          <div class="code-wrap">
+            <div class="code-tag"><span>CartView.swift</span><span>the imperative habit</span></div>
+<pre><code><span class="c">// iOS — you hold the views and poke at them</span>
+<span class="k">func</span> <span class="f">updateBadge</span>() {
+    countLabel.text = <span class="s">"\(count)"</span>
+    badge.isHidden = count == <span class="n">0</span>
+    <span class="k">if</span> count &gt; <span class="n">0</span> {
+        checkoutButton.isEnabled = <span class="k">true</span>
+        checkoutButton.alpha = <span class="n">1.0</span>
+    } <span class="k">else</span> {
+        checkoutButton.isEnabled = <span class="k">false</span>
+        checkoutButton.alpha = <span class="n">0.4</span>
+    }
+}</code></pre>
+          </div>
+          <p class="step-note">
+            Every place the data can change, you must remember to call something like this — and touch
+            each view by hand. Forget one branch and the screen quietly lies about the data. Guess what
+            Flutter does instead before you continue.
+          </p>
+        </div>
+
+        <div class="step-panel" id="hs2" role="tabpanel" aria-labelledby="hst2" hidden>
+          <div class="code-wrap">
+            <div class="code-tag"><span>cart.dart</span><span>a function of the data</span></div>
+<pre><code><span class="c">// Flutter — describe the screen for the current count</span>
+<span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+  <span class="k">return</span> <span class="ty">Column</span>(
+    children: [
+      <span class="ty">Text</span>(<span class="s">'$count'</span>),
+      <span class="k">if</span> (count &gt; <span class="n">0</span>)
+        <span class="ty">CheckoutButton</span>(onPressed: _checkout),
+    ],
+  );
+}</code></pre>
+          </div>
+          <p class="step-note">
+            You never reach into a label to set its text. You write a function that returns a
+            <span class="t-widget">description</span> of the whole screen for the current value of
+            <code>count</code> — and you let Flutter render it. No references, no branches that toggle
+            individual properties.
+          </p>
+        </div>
+
+        <div class="step-panel" id="hs3" role="tabpanel" aria-labelledby="hst3" hidden>
+          <p class="step-note" style="margin-bottom:1rem">
+            But if <code>build</code> only <em>describes</em>, how does the screen ever change? You change
+            the data and tell Flutter. It calls <code>build</code> again, compares the new description to
+            the old one, and updates <span class="t-good">only</span> what actually differs on screen:
+          </p>
+          <div class="code-wrap ok">
+            <div class="code-tag"><span>cart.dart</span><span>the whole update loop</span></div>
+<pre><code><span class="k">void</span> <span class="f">_addItem</span>() {
+  <span class="f">setState</span>(() {
+    count++;          <span class="c">// 1. change the data</span>
+  });                 <span class="c">// 2. setState schedules a rebuild</span>
+}                     <span class="c">// 3. Flutter diffs &amp; repaints the delta</span></code></pre>
+          </div>
+          <p class="step-note">
+            One call. Mutate <span class="t-state">state</span>, call <code>setState</code>, and Flutter
+            re-runs your description and paints the difference — efficiently, whether one pixel changed or
+            the whole layout did. That loop is the idea the rest of this page is built around.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PART 1 ============================ -->
+    <section id="f1" data-nav="Describe, don't mutate" data-num="F1">
+      <div class="sec-head part">
+        <p class="eyebrow">Part 1 · Foundations — §1 of 4</p>
+        <h2>Describe, don't mutate</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Understand the one difference that makes Flutter feel foreign at first — and why, once it clicks, most of your UI bugs stop being possible.</p>
+      </div>
+
+      <p>
+        You have spent years building a mental model where a view exists, you keep a handle to it, and
+        you change it over time. A <code>UILabel</code> or a <code>TextView</code> is an object that
+        lives on screen; you set its <code>.text</code> and the pixels follow. This is <em>imperative</em>
+        UI: a sequence of commands that mutate a long-lived tree of view objects.
+      </p>
+      <p>
+        Flutter is <em>declarative</em>. You write a function that, given the current data, returns a
+        description of what the screen should look like <em>right now</em>. You never hold a description
+        and edit it later — when the data changes, you throw the old description away and build a fresh
+        one. The framework figures out the minimal set of real changes to make on screen.
+      </p>
+
+      <div class="cmp">
+        <div>
+          <h4>Native views (imperative)</h4>
+          <p>The view tree is the source of truth. Your data and your views can drift apart, and keeping
+          them in sync is <em>your</em> job — the classic source of "the label still shows the old value".</p>
+        </div>
+        <div>
+          <h4>Flutter (declarative)</h4>
+          <p>Your data is the source of truth. The UI is a pure function of it: <code>UI = build(state)</code>.
+          The screen cannot drift, because it is re-derived from the data every time.</p>
+        </div>
+      </div>
+
+      <p>
+        If you have written SwiftUI or Jetpack Compose, you already know this feeling — Flutter is the
+        same family of idea, and everything you learned there transfers. If you have not, the adjustment
+        is real but short. The single sentence to hold onto: <strong>you describe the UI as a function of
+        your data, and you change the UI only by changing the data.</strong>
+      </p>
+
+      <div class="trap">
+        <p class="eyebrow">The habit to unlearn</p>
+        <p>
+          Your fingers will want to find a widget and change it: "grab the label, set its text." That
+          reflex will fight you for about a week. There is no label to grab. There is only the next call
+          to <code>build</code>, which will produce a new <code>Text</code> with the new value. When you
+          feel the urge to mutate a widget, change a variable and rebuild instead.
+        </p>
+      </div>
+
+      <details>
+        <summary>Learn more — "rebuild everything" sounds slow. Why isn't it?</summary>
+        <div class="det-body">
+          <p>
+            Rebuilding does <em>not</em> mean repainting. Your <code>build</code> method returns cheap,
+            immutable description objects (widgets) — allocating them is fast, like building a small
+            struct. Flutter then compares that new description to the previous one and computes the
+            minimal set of changes to the actual on-screen objects (the render tree). A <code>Text</code>
+            whose string didn't change costs almost nothing; only the parts that genuinely differ are
+            re-laid-out and repainted.
+          </p>
+          <p>
+            This is exactly the trick that makes React, SwiftUI and Compose fast too. You get the
+            simplicity of "re-describe the whole screen" with the performance of "only touch what
+            changed" — because those are two different trees, which is the subject of §3.
+          </p>
+        </div>
+      </details>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="1">
+          <p class="stem">In a declarative framework like Flutter, how do you change what's on screen?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Find the relevant widget and set its properties directly.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Change the underlying data, then let the framework rebuild the description.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Repaint the whole screen manually on every frame.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Send the view a message telling it to refresh itself.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>You change the <span class="t-state">data</span> and rebuild. Widgets are immutable descriptions — there is nothing to reach into and mutate (A, D). And you don't repaint by hand (C); Flutter diffs the new description against the old and repaints only the difference.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="f2" data-nav="Everything is a widget" data-num="F2">
+      <div class="sec-head part">
+        <p class="eyebrow">Part 1 · Foundations — §2 of 4</p>
+        <h2>Everything is a widget</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>See that Flutter has essentially one building block, and that UI is built by nesting it — composition, not inheritance and not layout files.</p>
+      </div>
+
+      <p>
+        On native platforms you have a zoo of concepts: views, view controllers, layout constraints,
+        storyboards or XML, and a separate world for padding and centring. Flutter collapses almost all
+        of it into a single noun: the <strong>widget</strong>. A button is a widget. So is the text on
+        it. So is the padding around it, the centre alignment, the row it sits in, and the whole screen.
+      </p>
+      <p>
+        Crucially, structure and styling that you think of as <em>properties</em> on other platforms are
+        widgets here. You don't set a padding attribute — you wrap your widget in a <code>Padding</code>
+        widget. You don't set an alignment flag — you wrap it in <code>Center</code>. UI is built by
+        <em>composition</em>: small widgets nested inside bigger ones, forming a tree.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>hello.dart</span><span>a tiny widget tree</span></div>
+<pre><code><span class="ty">Center</span>(                         <span class="c">// centres its child</span>
+  child: <span class="ty">Padding</span>(               <span class="c">// adds space around its child</span>
+    padding: <span class="ty">EdgeInsets</span>.<span class="f">all</span>(<span class="n">16</span>),
+    child: <span class="ty">Text</span>(                <span class="c">// draws a string</span>
+      <span class="s">'Hello, Flutter'</span>,
+      style: <span class="ty">TextStyle</span>(fontSize: <span class="n">24</span>),
+    ),
+  ),
+)</code></pre>
+      </div>
+
+      <p>
+        Read that as a tree: <code>Center</code> contains <code>Padding</code> contains <code>Text</code>.
+        Each widget has exactly one job. On iOS or Android you might express "centred, padded text" with
+        constraints or a layout file; in Flutter you express it by nesting three single-purpose widgets.
+        This feels verbose at first and becomes strangely pleasant: everything is explicit and local.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 700 250" role="img" aria-labelledby="svg2t svg2d">
+          <title id="svg2t">A widget tree</title>
+          <desc id="svg2d">Center contains Padding, which contains Text. Each node is a single-purpose widget nested inside its parent.</desc>
+          <rect class="svg-box" x="250" y="20" width="200" height="42" rx="4" style="stroke:var(--widget)"/>
+          <text class="svg-lbl" x="350" y="46" text-anchor="middle" style="fill:var(--widget);font-weight:700">Center</text>
+          <line class="svg-rule" x1="350" y1="62" x2="350" y2="92"/>
+          <rect class="svg-box" x="250" y="92" width="200" height="42" rx="4" style="stroke:var(--widget)"/>
+          <text class="svg-lbl" x="350" y="118" text-anchor="middle" style="fill:var(--widget);font-weight:700">Padding</text>
+          <line class="svg-rule" x1="350" y1="134" x2="350" y2="164"/>
+          <rect class="svg-box" x="250" y="164" width="200" height="42" rx="4" style="stroke:var(--widget)"/>
+          <text class="svg-lbl" x="350" y="190" text-anchor="middle" style="fill:var(--widget);font-weight:700">Text 'Hello, Flutter'</text>
+          <text class="svg-lbl-s" x="470" y="46">one job: centre the child</text>
+          <text class="svg-lbl-s" x="470" y="118">one job: add 16px around it</text>
+          <text class="svg-lbl-s" x="470" y="190">one job: paint a string</text>
+          <text class="svg-lbl-s" x="20" y="118">nesting widgets =</text>
+          <text class="svg-lbl-s" x="20" y="134">building UI</text>
+        </svg>
+        <figcaption>
+          Composition over configuration. Instead of a widget with a hundred properties, Flutter gives you
+          many small widgets you stack. The tree <em>is</em> your layout.
+        </figcaption>
+      </figure>
+
+      <p>
+        There are two flavours of widget, and the distinction runs through the whole framework:
+        <span class="t-widget">StatelessWidget</span> (a description that never changes once built —
+        an icon, a label, a static row) and <span class="t-state">StatefulWidget</span> (a widget that
+        keeps some mutable data and can rebuild itself when that data changes — a checkbox, a form field,
+        an animating spinner). Modules 1 and 2 are dedicated to each; for now just know both exist.
+      </p>
+
+      <details>
+        <summary>Learn more — where do styling and theming live, then?</summary>
+        <div class="det-body">
+          <p>
+            Some styling is a parameter you pass (like <code>TextStyle</code> above). App-wide styling —
+            colours, fonts, component defaults — lives in a <code>Theme</code>, which is itself a widget
+            near the top of the tree. Descendant widgets read from it with <code>Theme.of(context)</code>.
+            So even "the app's design system" is just a widget wrapping the rest of the tree. Module 10
+            covers this properly.
+          </p>
+        </div>
+      </details>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">You want to add 16 logical pixels of space around a button. In Flutter you would…</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Set the button's <code>margin</code> property.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Add a layout constraint pinning it 16px from its neighbours.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Wrap the button in a <code>Padding</code> widget.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Subclass the button and override its intrinsic size.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Spacing is a widget, not a property. You compose a <code>Padding</code> around the button. Most buttons have no <code>margin</code> property (A), Flutter doesn't use constraint files (B), and you compose rather than subclass (D).</p>
+          </div>
+        </div>
+        <div class="q" data-a="0">
+          <p class="stem">Which best describes how a Flutter screen is constructed?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Small single-purpose widgets nested into a tree.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>One large view controller configured with many properties.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>A markup file that a runtime inflates into native views.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>A grid of platform controls positioned by absolute coordinates.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Composition: a tree of small widgets. Flutter has no controllers of note (B), no inflated markup (C), and Flutter draws its own widgets rather than positioning platform controls (D) — which is why an app looks identical on both platforms.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="f3" data-nav="The three trees" data-num="F3">
+      <div class="sec-head part">
+        <p class="eyebrow">Part 1 · Foundations — §3 of 4</p>
+        <h2>The three trees</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Learn the one piece of internal machinery worth knowing early: how Flutter can throw away descriptions on every build yet keep your state and stay fast.</p>
+      </div>
+
+      <p>
+        Here is the apparent paradox. Widgets are immutable and get rebuilt constantly. Yet a text field
+        keeps what you typed, a scroll list keeps its position, and an animation doesn't restart on every
+        frame. If the widgets are thrown away, where does that memory live?
+      </p>
+      <p>
+        The answer is that "the UI" is not one tree but three, and they play different roles. You only
+        ever write the first one directly.
+      </p>
+
+      <div class="cards">
+        <div class="card">
+          <p class="eyebrow" style="color:var(--widget)">Tree one</p>
+          <h3>Widgets — the blueprint</h3>
+          <p>Immutable, cheap, disposable. What your <code>build</code> methods return. Rebuilt freely.
+          Think of a widget as a <em>configuration</em>: "a red text saying hello". It describes; it does
+          not persist.</p>
+        </div>
+        <div class="card">
+          <p class="eyebrow" style="color:var(--element)">Tree two</p>
+          <h3>Elements — the living tree</h3>
+          <p>Long-lived. For each widget currently on screen there is one <code>Element</code> that holds
+          its place in the tree, links to parent and children, and — for stateful widgets — owns the
+          <code>State</code> object. This is what <code>BuildContext</code> actually is.</p>
+        </div>
+        <div class="card">
+          <p class="eyebrow" style="color:var(--state)">Tree three</p>
+          <h3>Render objects — the pixels</h3>
+          <p>Also long-lived. These do layout, painting and hit-testing. You rarely touch them directly.
+          Flutter mutates <em>these</em> in place when a rebuild produces a different description.</p>
+        </div>
+      </div>
+
+      <p>
+        The flow: you produce a new <span class="t-widget">widget</span> tree. Flutter walks it against the
+        existing <span class="t-element">element</span> tree, and for each position asks a cheap question —
+        "is the new widget the same <em>kind</em> as the old one here?" If yes, it keeps the element (and
+        its State, and its render object) and just updates them with the new configuration. If no, it
+        tears that element down and builds a fresh one. Your typed text survives because its
+        <em>element</em> survived, even though the <em>widget</em> describing it was replaced.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 700 210" role="img" aria-labelledby="svg3t svg3d">
+          <title id="svg3t">Three trees, side by side</title>
+          <desc id="svg3d">A widget tree of disposable blueprints maps to a persistent element tree, which owns state and drives a render-object tree that produces pixels.</desc>
+          <text class="svg-lbl" x="12" y="18" style="fill:var(--widget);font-weight:700">WIDGETS</text>
+          <text class="svg-lbl-s" x="12" y="34">rebuilt each time</text>
+          <rect class="svg-box" x="30" y="46" width="130" height="30" rx="3" style="stroke:var(--widget)"/>
+          <rect class="svg-box" x="30" y="92" width="130" height="30" rx="3" style="stroke:var(--widget)"/>
+          <rect class="svg-box" x="30" y="138" width="130" height="30" rx="3" style="stroke:var(--widget)"/>
+          <line class="svg-rule" x1="95" y1="76" x2="95" y2="92"/>
+          <line class="svg-rule" x1="95" y1="122" x2="95" y2="138"/>
+
+          <text class="svg-lbl" x="286" y="18" style="fill:var(--element);font-weight:700">ELEMENTS</text>
+          <text class="svg-lbl-s" x="286" y="34">persist · own State</text>
+          <rect class="svg-box" x="286" y="46" width="130" height="30" rx="3" style="stroke:var(--element)"/>
+          <rect class="svg-box" x="286" y="92" width="130" height="30" rx="3" style="stroke:var(--element)"/>
+          <rect class="svg-box" x="286" y="138" width="130" height="30" rx="3" style="stroke:var(--element)"/>
+          <line class="svg-rule" x1="351" y1="76" x2="351" y2="92"/>
+          <line class="svg-rule" x1="351" y1="122" x2="351" y2="138"/>
+
+          <text class="svg-lbl" x="540" y="18" style="fill:var(--state);font-weight:700">RENDER</text>
+          <text class="svg-lbl-s" x="540" y="34">layout &amp; paint</text>
+          <rect class="svg-box" x="540" y="46" width="130" height="30" rx="3" style="stroke:var(--state)"/>
+          <rect class="svg-box" x="540" y="92" width="130" height="30" rx="3" style="stroke:var(--state)"/>
+          <rect class="svg-box" x="540" y="138" width="130" height="30" rx="3" style="stroke:var(--state)"/>
+          <line class="svg-rule" x1="605" y1="76" x2="605" y2="92"/>
+          <line class="svg-rule" x1="605" y1="122" x2="605" y2="138"/>
+
+          <path d="M162 61 L 284 61" fill="none" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <path d="M418 61 L 538 61" fill="none" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <text class="svg-lbl-s" x="188" y="192">a widget updates its element…</text>
+          <text class="svg-lbl-s" x="430" y="192">…which drives its render object</text>
+        </svg>
+        <figcaption>
+          You write the blue tree. Flutter maintains the purple and amber ones for you. State lives with
+          the <span class="t-element">element</span>, which is why rebuilding disposable widgets never
+          loses it.
+        </figcaption>
+      </figure>
+
+      <p>
+        You will not manipulate elements or render objects for a long time — possibly ever. But this model
+        pays off the moment something surprises you: a form that mysteriously resets, an animation that
+        jumps, a list item showing the wrong data after reordering. Every one of those is Flutter matching
+        the wrong element to a widget. The fix is a <em>key</em>, and it will make sense because you know
+        these trees exist (module 11).
+      </p>
+
+      <details>
+        <summary>Learn more — so what exactly is the <code>context</code> in <code>build(context)</code>?</summary>
+        <div class="det-body">
+          <p>
+            <code>BuildContext</code> is the element. When Flutter calls your <code>build</code> method it
+            hands you a handle to this widget's slot in the live element tree. That's why
+            <code>context</code> can answer questions about location — "what's the theme here?",
+            "what's the nearest <code>Navigator</code> above me?" — via calls like
+            <code>Theme.of(context)</code>. It's a pointer into tree two.
+          </p>
+          <p>
+            This also explains a classic beginner error: using a <code>context</code> to look up something
+            that lives <em>above</em> a widget from inside that same widget's <code>build</code>, before
+            it's mounted. The element isn't in the tree yet, so there's nothing to walk up to. We'll meet
+            this concretely in module 4.
+          </p>
+        </div>
+      </details>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="3">
+          <p class="stem">You type into a <code>TextField</code>, then an unrelated <code>setState</code> higher up rebuilds the screen. Why doesn't your text vanish?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Flutter skips rebuilding any widget the user has interacted with.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>The text is written straight to the widget, which is preserved.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Rebuilding only re-runs <code>build</code> methods that returned <code>false</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>The widget is replaced, but its element — which holds the state — is reused.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>The new widget is the same <em>kind</em> in the same position, so Flutter keeps the existing <span class="t-element">element</span> and the <span class="t-state">State</span> it owns, just updating it with the new config. Widgets don't store your text (B), and rebuilds don't skip widgets for those reasons (A, C).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="f4" data-nav="Dart in a hurry" data-num="F4">
+      <div class="sec-head part">
+        <p class="eyebrow">Part 1 · Foundations — §4 of 4</p>
+        <h2>Dart in a hurry</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Pick up just enough Dart to read every snippet on this page, by mapping it onto the Swift or Kotlin you already know.</p>
+      </div>
+
+      <p>
+        Dart will feel immediately familiar — it sits squarely between Swift and Kotlin. Curly braces,
+        classes, <code>async</code>/<code>await</code>, sound null safety. You can read it on day one; here
+        are the handful of things worth pointing at explicitly.
+      </p>
+
+      <table>
+        <thead><tr><th>Dart</th><th>Swift / Kotlin</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>var x = 3;</code></td><td><code>var</code></td><td>Type inferred, reassignable.</td></tr>
+          <tr><td><code>final x = 3;</code></td><td><code>let</code> / <code>val</code></td><td>Set once. Your default.</td></tr>
+          <tr><td><code>const x = 3;</code></td><td><code>static let</code>-ish</td><td>Compile-time constant. Matters a lot for widgets — see below.</td></tr>
+          <tr><td><code>String?</code></td><td><code>String?</code></td><td>Nullable. Non-nullable by default, like both.</td></tr>
+          <tr><td><code>x?.foo</code>, <code>x!</code></td><td>same</td><td>Null-aware access; <code>!</code> asserts non-null.</td></tr>
+          <tr><td><code>late</code></td><td><code>lateinit</code> (Kotlin)</td><td>"I'll set this before first use, trust me."</td></tr>
+          <tr><td><code>Future&lt;T&gt;</code></td><td><code>async</code> fn / <code>Deferred</code></td><td>A value arriving later. <code>await</code> it.</td></tr>
+          <tr><td><code>Stream&lt;T&gt;</code></td><td><code>AsyncSequence</code> / <code>Flow</code></td><td>Many values over time.</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        Two Dart-specific things earn their keep. First, <strong>named parameters in braces</strong>. Most
+        widget constructors take named arguments, often required ones — this is why widget code reads like
+        a labelled form rather than a positional guessing game:
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>dart</span><span>named &amp; required parameters</span></div>
+<pre><code><span class="k">class</span> <span class="ty">Badge</span> {
+  <span class="k">final</span> <span class="ty">String</span> label;
+  <span class="k">final</span> <span class="ty">int</span> count;
+  <span class="ty">Badge</span>({<span class="k">required</span> <span class="k">this</span>.label, <span class="k">this</span>.count = <span class="n">0</span>});
+}
+
+<span class="c">// call site — order-free, self-documenting</span>
+<span class="ty">Badge</span>(label: <span class="s">'Inbox'</span>, count: <span class="n">12</span>);
+<span class="ty">Badge</span>(label: <span class="s">'Drafts'</span>);   <span class="c">// count defaults to 0</span></code></pre>
+      </div>
+
+      <p>
+        Second, <strong><code>const</code> constructors</strong>. If a widget's configuration is fully known
+        at compile time, you can construct it with <code>const</code>. Flutter then knows that widget can
+        never differ between builds and skips rebuilding its subtree entirely. Sprinkling <code>const</code>
+        on your static widgets is the cheapest performance win in the framework — the analyzer will even nag
+        you to add it.
+      </p>
+
+      <div class="cmp">
+        <div>
+          <h4>No <code>const</code></h4>
+<pre><code><span class="ty">Icon</span>(<span class="ty">Icons</span>.star)
+<span class="c">// rebuilt &amp; re-compared</span>
+<span class="c">// every single build</span></code></pre>
+        </div>
+        <div>
+          <h4>With <code>const</code></h4>
+<pre><code><span class="k">const</span> <span class="ty">Icon</span>(<span class="ty">Icons</span>.star)
+<span class="c">// built once, reused,</span>
+<span class="c">// subtree rebuild skipped</span></code></pre>
+        </div>
+      </div>
+
+      <details>
+        <summary>Learn more — arrow functions, cascades, and trailing commas</summary>
+        <div class="det-body">
+          <p>
+            <code>=&gt;</code> is shorthand for a one-expression function body:
+            <code>int square(int x) =&gt; x * x;</code>. You'll see it constantly for short callbacks like
+            <code>onPressed: () =&gt; print('tap')</code>.
+          </p>
+          <p>
+            The <strong>cascade</strong> <code>..</code> calls several methods on the same object without
+            repeating it: <code>controller..forward()..repeat()</code>. Handy but optional.
+          </p>
+          <p>
+            The <strong>trailing comma</strong> after the last argument isn't noise — Dart's formatter uses
+            it to decide whether to keep a call on one line or expand it vertically, one argument per line.
+            In deeply nested widget trees, always leave the trailing comma; it makes <code>dart format</code>
+            lay the tree out readably. This is a real convention, not a matter of taste.
+          </p>
+        </div>
+      </details>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">Why prefer <code>const&nbsp;Text('Hi')</code> over <code>Text('Hi')</code> when the text is fixed?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>It makes the text immutable so users can't select it.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>It's required — non-<code>const</code> widgets won't compile.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Flutter can build it once and skip rebuilding that subtree.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>It renders on the GPU instead of the CPU.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>A compile-time-constant widget can't change between builds, so Flutter reuses the instance and skips rebuilding it — a free performance win. Non-<code>const</code> widgets compile fine (B); it has nothing to do with selection (A) or rendering pipeline (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ PART 2 ============================ -->
+    <section id="m1" data-nav="Stateless widgets" data-num="M1">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 1 of 12 &nbsp;·&nbsp; <span class="pill easy">gentle</span></p>
+        <h2>Your first widget: <code>StatelessWidget</code></h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Write a widget that renders purely from the data passed into it, and understand exactly when its <code>build</code> runs.</p>
+      </div>
+
+      <p>
+        A <code>StatelessWidget</code> is a widget whose appearance depends only on the configuration it
+        was given. Give it the same inputs and it always looks the same; it has no memory of its own.
+        Think of a component that shows a user's name and avatar — hand it a <code>User</code>, it draws
+        that user, done. Most of the widgets you write will be stateless.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>greeting.dart</span><span>a stateless widget</span></div>
+<pre><code><span class="k">class</span> <span class="ty">Greeting</span> <span class="k">extends</span> <span class="ty">StatelessWidget</span> {
+  <span class="k">final</span> <span class="ty">String</span> name;
+  <span class="k">const</span> <span class="ty">Greeting</span>({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.name});
+
+  <span class="a">@override</span>
+  <span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+    <span class="k">return</span> <span class="ty">Text</span>(<span class="s">'Hello, $name'</span>);
+  }
+}
+
+<span class="c">// used like any other widget</span>
+<span class="k">const</span> <span class="ty">Greeting</span>(name: <span class="s">'Ada'</span>)</code></pre>
+      </div>
+
+      <p>
+        Three things to notice. The data (<code>name</code>) is <code>final</code> — a stateless widget's
+        fields never change; to show a different name you build a <em>new</em> <code>Greeting</code>. The
+        constructor is <code>const</code>, so this widget is cheap. And <code>build</code> is the one method
+        that matters: it returns a description, and Flutter calls it whenever this widget is inserted or its
+        parent hands it new configuration.
+      </p>
+
+      <p>
+        Compare it to a native custom view. There, you'd have an initialiser, outlets, and an
+        <code>update()</code> you call by hand when the model changes. Here there is no update method and no
+        outlets — just <code>build</code>, re-run for you. The mental weight of "did I refresh every view
+        after the model changed?" is simply gone.
+      </p>
+
+      <div class="trap">
+        <p class="eyebrow">Don't do work in build</p>
+        <p>
+          <code>build</code> can run many times per second (during animations, scrolling, parent rebuilds).
+          It must be cheap and free of side effects: no network calls, no writing to disk, no starting
+          timers. Think of it as "draw the current data", nothing more. Where <em>do</em> those things go?
+          That's module 5.
+        </p>
+      </div>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>StatelessWidget</dt><dd>A widget with no mutable state; its look is a pure function of its constructor arguments.</dd>
+          <dt>build()</dt><dd>The method returning this widget's description. Called by the framework, never by you.</dd>
+          <dt>@override</dt><dd>An annotation confirming you're replacing a superclass method — Dart warns if you aren't.</dd>
+          <dt>super.key</dt><dd>Passes an optional identity <em>key</em> up to the base class. Ignore it until module 11.</dd>
+        </dl>
+      </div>
+
+      <div class="ex">
+        <p class="eyebrow">Exercise</p>
+        <h3>A price tag widget</h3>
+        <p>
+          Write a stateless <code>PriceTag</code> widget that takes a <code>double price</code> and a
+          <code>String currency</code>, and renders a <code>Text</code> like <code>"$12.50 USD"</code>.
+          Make it <code>const</code>-constructible.
+        </p>
+        <button class="reveal" data-target="sol-m1">Show solution</button>
+        <div class="sol" id="sol-m1">
+<pre><code><span class="k">class</span> <span class="ty">PriceTag</span> <span class="k">extends</span> <span class="ty">StatelessWidget</span> {
+  <span class="k">final</span> <span class="ty">double</span> price;
+  <span class="k">final</span> <span class="ty">String</span> currency;
+  <span class="k">const</span> <span class="ty">PriceTag</span>({
+    <span class="k">super</span>.key,
+    <span class="k">required</span> <span class="k">this</span>.price,
+    <span class="k">required</span> <span class="k">this</span>.currency,
+  });
+
+  <span class="a">@override</span>
+  <span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+    <span class="k">return</span> <span class="ty">Text</span>(<span class="s">'\$${price.toStringAsFixed(2)} $currency'</span>);
+  }
+}</code></pre>
+          <p class="small" style="margin-top:.6rem;margin-bottom:0">
+            <code>toStringAsFixed(2)</code> forces two decimals. Everything is <code>final</code> and the
+            constructor is <code>const</code> — textbook stateless widget.
+          </p>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="1">
+          <p class="stem">When does Flutter call a <code>StatelessWidget</code>'s <code>build</code> method?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Exactly once, when the widget is first created.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Whenever it's inserted, or a parent gives it new configuration.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Only when you call <code>build()</code> yourself.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>On a fixed timer, sixty times a second.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>It can run many times — on insertion and every time a parent rebuild hands it fresh config. Not once (A), never by your hand (C), and not on a timer (D). This is why <code>build</code> must stay cheap.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m2" data-nav="Stateful & setState" data-num="M2">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 2 of 12 &nbsp;·&nbsp; <span class="pill mid">core</span></p>
+        <h2>State that changes: <code>StatefulWidget</code></h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Hold data that changes over time, mutate it correctly with <code>setState</code>, and understand why the widget and its State are two separate classes.</p>
+      </div>
+
+      <p>
+        When a widget must remember something between builds — a counter, whether a switch is on, the text
+        in a field — it becomes a <code>StatefulWidget</code>. This comes as a pair of classes, which trips
+        everyone up for a minute, so let's be precise about why.
+      </p>
+      <p>
+        The <code>StatefulWidget</code> itself is still immutable and disposable, exactly like a stateless
+        one — it's rebuilt constantly. The mutable data can't live there. So it lives in a separate,
+        long-lived <code>State</code> object, which Flutter keeps attached to the <em>element</em> (tree
+        two, from §3) across rebuilds. The widget is the blueprint; the State is the memory.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>counter.dart</span><span>the two-class pair</span></div>
+<pre><code><span class="k">class</span> <span class="ty">Counter</span> <span class="k">extends</span> <span class="ty">StatefulWidget</span> {
+  <span class="k">const</span> <span class="ty">Counter</span>({<span class="k">super</span>.key});
+  <span class="a">@override</span>
+  <span class="ty">State</span>&lt;<span class="ty">Counter</span>&gt; <span class="f">createState</span>() =&gt; _<span class="ty">CounterState</span>();
+}
+
+<span class="k">class</span> _<span class="ty">CounterState</span> <span class="k">extends</span> <span class="ty">State</span>&lt;<span class="ty">Counter</span>&gt; {
+  <span class="k">int</span> _count = <span class="n">0</span>;          <span class="c">// the mutable memory</span>
+
+  <span class="k">void</span> <span class="f">_increment</span>() {
+    <span class="f">setState</span>(() {        <span class="c">// tell Flutter state changed</span>
+      _count++;
+    });
+  }
+
+  <span class="a">@override</span>
+  <span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+    <span class="k">return</span> <span class="ty">TextButton</span>(
+      onPressed: _increment,
+      child: <span class="ty">Text</span>(<span class="s">'Count: $_count'</span>),
+    );
+  }
+}</code></pre>
+      </div>
+
+      <p>
+        The critical rule: <strong>mutate state only inside <code>setState</code></strong>. Writing
+        <code>_count++</code> on its own changes the variable but never tells the framework to rebuild, so
+        the screen freezes on the old value — the number-one beginner bug. <code>setState</code> does two
+        things: it runs the closure (where you change the data) and it marks this element as needing a
+        rebuild, so Flutter re-runs <code>build</code> before the next frame.
+      </p>
+
+      <figure>
+        <svg viewBox="0 0 700 150" role="img" aria-labelledby="svg4t svg4d">
+          <title id="svg4t">The setState loop</title>
+          <desc id="svg4d">A tap calls a handler, which calls setState to mutate data and mark the element dirty; Flutter reruns build and repaints the difference.</desc>
+          <rect class="svg-box" x="12" y="55" width="120" height="40" rx="4"/>
+          <text class="svg-lbl" x="72" y="80" text-anchor="middle">user taps</text>
+          <rect class="svg-box" x="170" y="55" width="150" height="40" rx="4" style="stroke:var(--state)"/>
+          <text class="svg-lbl" x="245" y="74" text-anchor="middle" style="fill:var(--state)">setState(() {</text>
+          <text class="svg-lbl-s" x="245" y="88" text-anchor="middle">mutate data )</text>
+          <rect class="svg-box" x="358" y="55" width="150" height="40" rx="4" style="stroke:var(--widget)"/>
+          <text class="svg-lbl" x="433" y="74" text-anchor="middle" style="fill:var(--widget)">build() re-runs</text>
+          <text class="svg-lbl-s" x="433" y="88" text-anchor="middle">new description</text>
+          <rect class="svg-box" x="546" y="55" width="140" height="40" rx="4" style="stroke:var(--good)"/>
+          <text class="svg-lbl" x="616" y="74" text-anchor="middle" style="fill:var(--good)">diff &amp; repaint</text>
+          <text class="svg-lbl-s" x="616" y="88" text-anchor="middle">only the delta</text>
+          <path d="M132 75 L 168 75" fill="none" stroke="var(--ink-3)" stroke-width="1.4"/><path d="M168 75 l -7 -3.4 l 0 6.8 z" fill="var(--ink-3)"/>
+          <path d="M320 75 L 356 75" fill="none" stroke="var(--ink-3)" stroke-width="1.4"/><path d="M356 75 l -7 -3.4 l 0 6.8 z" fill="var(--ink-3)"/>
+          <path d="M508 75 L 544 75" fill="none" stroke="var(--ink-3)" stroke-width="1.4"/><path d="M544 75 l -7 -3.4 l 0 6.8 z" fill="var(--ink-3)"/>
+        </svg>
+        <figcaption>The full update cycle. You only ever write the amber box; Flutter does the rest.</figcaption>
+      </figure>
+
+      <p>
+        Why the two-class split, again? Because the widget is thrown away and rebuilt, but your
+        <code>_count</code> must survive that. Putting it in <code>State</code>, which Flutter pins to the
+        durable element, is what lets the number persist while the <code>Counter</code> widget describing
+        it is replaced on every frame.
+      </p>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>StatefulWidget</dt><dd>An immutable widget that spawns a companion <code>State</code> object to hold mutable data.</dd>
+          <dt>State&lt;T&gt;</dt><dd>The long-lived object holding mutable fields and the <code>build</code> method for a stateful widget.</dd>
+          <dt>createState()</dt><dd>Called once by Flutter to make the State object when the widget is first mounted.</dd>
+          <dt>setState()</dt><dd>Run a closure that mutates state, then flag this element to rebuild. The only sanctioned way to change state.</dd>
+        </dl>
+      </div>
+
+      <div class="ex">
+        <p class="eyebrow">Exercise</p>
+        <h3>A toggle</h3>
+        <p>
+          Turn a stateless "favourite" icon into a stateful one: tapping it flips between a filled and an
+          outlined heart. Sketch the <code>State</code> class and its <code>build</code>.
+        </p>
+        <button class="reveal" data-target="sol-m2">Show solution</button>
+        <div class="sol" id="sol-m2">
+<pre><code><span class="k">class</span> _<span class="ty">FavState</span> <span class="k">extends</span> <span class="ty">State</span>&lt;<span class="ty">Fav</span>&gt; {
+  <span class="k">bool</span> _on = <span class="k">false</span>;
+
+  <span class="a">@override</span>
+  <span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+    <span class="k">return</span> <span class="ty">IconButton</span>(
+      icon: <span class="ty">Icon</span>(_on ? <span class="ty">Icons</span>.favorite
+                       : <span class="ty">Icons</span>.favorite_border),
+      onPressed: () =&gt; <span class="f">setState</span>(() =&gt; _on = !_on),
+    );
+  }
+}</code></pre>
+          <p class="small" style="margin-top:.6rem;margin-bottom:0">
+            The ternary in <code>build</code> chooses the icon from the current state — no imperative
+            "swap the image" call anywhere. Flip the bool, rebuild, done.
+          </p>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="0">
+          <p class="stem">You write <code>_count++;</code> in a handler, without wrapping it in <code>setState</code>. What happens?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>The field increments, but the screen keeps showing the old value.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>A compile error — <code>_count</code> can't be changed outside <code>setState</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>The screen updates, but the field secretly stays at its old value.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>The app crashes with a state-mutation exception.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>It compiles and the data does change — but nothing tells Flutter to rebuild, so <code>build</code> never re-runs and the UI is stale. It's not a compile error or crash (B, D); the data, not the screen, is what's correct (opposite of C).</p>
+          </div>
+        </div>
+        <div class="q" data-a="3">
+          <p class="stem">Why is mutable state kept in a separate <code>State</code> object rather than on the <code>StatefulWidget</code> itself?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>To let two widgets share the same fields.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Because Dart forbids mutable fields on widget classes.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>For thread safety across isolates.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>The widget is rebuilt and discarded constantly; the State persists on the element.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Widgets are disposable descriptions; the State is pinned to the durable element so your data survives rebuilds. Dart doesn't forbid mutable widget fields (B) — the convention exists precisely because widgets shouldn't hold changing data. It's not about sharing (A) or isolates (C).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m3" data-nav="Layout & constraints" data-num="M3">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 3 of 12 &nbsp;·&nbsp; <span class="pill hard">the tricky one</span></p>
+        <h2>Layout: <code>Row</code>, <code>Column</code>, and constraints</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Learn Flutter's whole layout model in one sentence, then use it to place widgets — and to read the overflow error you <em>will</em> hit.</p>
+      </div>
+
+      <p>
+        Flutter has no auto-layout, no constraint solver, no flexbox engine to reason about. Its layout is
+        a single pass with one rule, repeated down and up the tree:
+        <strong>constraints go down, sizes go up, and the parent sets position.</strong> Memorise that
+        sentence; it explains every layout you'll ever build.
+      </p>
+      <p>
+        Concretely: a parent tells each child the minimum and maximum width and height it may take ("you
+        may be 0–360 wide and 0–800 tall"). The child picks its own size within that, and tells the parent.
+        The parent then decides <em>where</em> to put the child. A widget never chooses its own position and
+        never sees anything outside its own constraints.
+      </p>
+
+      <p>
+        The two workhorses are <code>Row</code> (lay children out horizontally) and <code>Column</code>
+        (vertically). They come from the same family as flexbox, with two alignment axes:
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>toolbar.dart</span><span>a row with alignment</span></div>
+<pre><code><span class="ty">Row</span>(
+  mainAxisAlignment: <span class="ty">MainAxisAlignment</span>.spaceBetween,  <span class="c">// along the row</span>
+  crossAxisAlignment: <span class="ty">CrossAxisAlignment</span>.center,    <span class="c">// across it</span>
+  children: [
+    <span class="k">const</span> <span class="ty">Icon</span>(<span class="ty">Icons</span>.menu),
+    <span class="k">const</span> <span class="ty">Text</span>(<span class="s">'Inbox'</span>),
+    <span class="ty">Icon</span>(<span class="ty">Icons</span>.search),
+  ],
+)</code></pre>
+      </div>
+
+      <p>
+        When a child should absorb the leftover space, wrap it in <code>Expanded</code> (take all you can)
+        or <code>Flexible</code> (take up to what you need). A <code>Row</code> with a fixed icon and an
+        <code>Expanded</code> title is the bread and butter of app bars.
+      </p>
+
+      <p>
+        Now the rite of passage. Put a very long <code>Text</code>, or a fixed-width box, in a
+        <code>Row</code> that isn't wide enough, and you meet this:
+      </p>
+
+      <div class="diag"><span class="err">════════ Exception caught by rendering library ════════</span>
+The following assertion was thrown during layout:
+<span class="err">A RenderFlex overflowed by 137 pixels on the right.</span>
+
+The overflowing <span class="rule">RenderFlex</span> has an orientation of <span class="rule">Axis.horizontal</span>.
+The edge of the RenderFlex is stuck; its children asked for more
+room than the parent's constraints allow.
+<span class="note">The relevant error-causing widget was:</span>
+    <span class="note">Row</span>  lib/toolbar.dart:12:14
+<span class="hint">Consider: Expanded, Flexible, or a scrolling parent.</span></div>
+
+      <p>
+        Read it the way you now read a compiler error. A <code>Row</code> tried to place children wider than
+        the width it was handed. The Row can't grow (its parent didn't allow it), so it reports the overflow
+        rather than silently clipping. The fix is always one of: let a child flex (<code>Expanded</code>),
+        let the content wrap or shrink, or make the parent scrollable. Overflow isn't a bug in Flutter — it's
+        Flutter refusing to guess what you meant.
+      </p>
+
+      <details>
+        <summary>Learn more — the two "unbounded constraints" traps</summary>
+        <div class="det-body">
+          <p>
+            Some parents impose <em>unbounded</em> constraints on an axis — a <code>Column</code> gives its
+            children unlimited height, a horizontal <code>ListView</code> gives unlimited width. Put a widget
+            that also wants to be "as big as allowed" (another <code>ListView</code>, an <code>Expanded</code>
+            in the wrong place) inside one, and Flutter throws "unbounded constraints", because infinity isn't
+            a size anything can render to.
+          </p>
+          <p>
+            The cure is to introduce a bound: wrap the inner widget in a <code>SizedBox</code> with a fixed
+            height, or an <code>Expanded</code>, so it has an actual number to work with. When you hit this,
+            ask "who, above me, forgot to say how big I'm allowed to be?" — that's where the fix goes.
+          </p>
+        </div>
+      </details>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>Constraints</dt><dd>Min/max width and height a parent hands a child. The child must size itself within them.</dd>
+          <dt>main / cross axis</dt><dd>For a Row, main is horizontal; for a Column, vertical. Cross is the other one.</dd>
+          <dt>Expanded</dt><dd>Wrap a child so it fills the free space along the main axis.</dd>
+          <dt>SizedBox</dt><dd>A box of an exact size — used for fixed dimensions or as fixed-size spacing.</dd>
+          <dt>RenderFlex overflow</dt><dd>A Row/Column whose children exceed its size. Solved with flex, wrapping, or scrolling.</dd>
+        </dl>
+      </div>
+
+      <div class="ex">
+        <p class="eyebrow">Exercise</p>
+        <h3>A safe list tile</h3>
+        <p>
+          Build a <code>Row</code> with a leading icon, a title that can be arbitrarily long, and a trailing
+          chevron — such that a long title truncates with "…" instead of overflowing. Which widget wraps the
+          title?
+        </p>
+        <button class="reveal" data-target="sol-m3">Show solution</button>
+        <div class="sol" id="sol-m3">
+<pre><code><span class="ty">Row</span>(
+  children: [
+    <span class="k">const</span> <span class="ty">Icon</span>(<span class="ty">Icons</span>.folder),
+    <span class="k">const</span> <span class="ty">SizedBox</span>(width: <span class="n">12</span>),
+    <span class="ty">Expanded</span>(                       <span class="c">// take the leftover width</span>
+      child: <span class="ty">Text</span>(
+        title,
+        overflow: <span class="ty">TextOverflow</span>.ellipsis,  <span class="c">// truncate with …</span>
+      ),
+    ),
+    <span class="k">const</span> <span class="ty">Icon</span>(<span class="ty">Icons</span>.chevron_right),
+  ],
+)</code></pre>
+          <p class="small" style="margin-top:.6rem;margin-bottom:0">
+            <code>Expanded</code> gives the title a bounded width; <code>ellipsis</code> tells it to truncate
+            rather than demand more room. Icons stay their natural size on the ends.
+          </p>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">Flutter's layout algorithm, in one line, is:</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>A constraint solver finds sizes that satisfy every rule at once.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Each widget reads the screen size and positions itself absolutely.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Constraints go down, sizes come up, the parent sets position.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Children negotiate sizes with their siblings before drawing.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>That's the whole model, and a single pass. There's no global solver (A), widgets never see the screen or place themselves (B), and siblings don't talk to each other — only parent and child do (D).</p>
+          </div>
+        </div>
+        <div class="q" data-a="1">
+          <p class="stem">You see "A RenderFlex overflowed by 24 pixels". The most likely fix is to…</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Increase the app's global font scale.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Wrap a child in <code>Expanded</code>/<code>Flexible</code>, or make the parent scroll.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Call <code>setState</code> to force a re-layout.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Add a <code>try/catch</code> around the <code>build</code> method.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Overflow means children want more space than the axis allows; give one a way to flex, wrap, or scroll. It's not a font issue (A), rebuilding doesn't change the sizes (C), and you can't catch a layout assertion into working layout (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m4" data-nav="BuildContext" data-num="M4">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 4 of 12 &nbsp;·&nbsp; <span class="pill mid">core</span></p>
+        <h2><code>BuildContext</code> and reading down the tree</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Use <code>context</code> to reach shared data that lives above a widget — theme, media size, navigator — and understand the <code>.of(context)</code> pattern.</p>
+      </div>
+
+      <p>
+        From §3 you know <code>context</code> is a handle to this widget's spot in the element tree. Its
+        main day-to-day use is looking <em>upward</em>: "what theme applies here?", "how tall is the
+        screen?", "which navigator should I push onto?". Flutter answers by walking up the element tree from
+        your <code>context</code> until it finds the nearest ancestor of the right kind. That's the
+        <code>SomeThing.of(context)</code> idiom.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>card.dart</span><span>reading inherited data</span></div>
+<pre><code><span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) {
+  <span class="k">final</span> theme = <span class="ty">Theme</span>.<span class="f">of</span>(context);        <span class="c">// nearest Theme above</span>
+  <span class="k">final</span> size  = <span class="ty">MediaQuery</span>.<span class="f">of</span>(context).size; <span class="c">// screen metrics</span>
+
+  <span class="k">return</span> <span class="ty">Container</span>(
+    width: size.width * <span class="n">0.9</span>,
+    color: theme.colorScheme.surface,
+    child: <span class="ty">Text</span>(<span class="s">'Adapts to theme &amp; screen'</span>,
+      style: theme.textTheme.titleMedium),
+  );
+}</code></pre>
+      </div>
+
+      <p>
+        This is Flutter's answer to dependency lookup: instead of threading the theme through every
+        constructor, you put it once near the top (inside a <code>MaterialApp</code>, which you'll see in
+        module 10) and any descendant reads it via <code>context</code>. The mechanism underneath is the
+        <strong>InheritedWidget</strong> — a widget that exposes data efficiently to everything below it, and
+        rebuilds only the widgets that actually read it when the data changes. You rarely write one by hand
+        early on, but <code>Theme</code>, <code>MediaQuery</code>, and most state-management libraries are
+        built on it.
+      </p>
+
+      <div class="trap">
+        <p class="eyebrow">The "no ancestor found" error</p>
+        <p>
+          Calling <code>SomeThing.of(context)</code> with a <code>context</code> that sits <em>above</em> the
+          thing you're looking for throws "No SomeThing found in context". The classic case: opening a dialog
+          or snackbar using the <code>context</code> from the <code>build</code> that <em>created</em> the
+          <code>Scaffold</code>, rather than a context below it. The fix is to use a context from a child
+          widget — often by extracting the child into its own widget, so its <code>context</code> is genuinely
+          beneath the ancestor.
+        </p>
+      </div>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>BuildContext</dt><dd>A reference to a widget's location in the element tree; the argument to <code>build</code>.</dd>
+          <dt>.of(context)</dt><dd>Idiom to fetch the nearest ancestor of a given type (Theme, MediaQuery, Navigator…).</dd>
+          <dt>InheritedWidget</dt><dd>A widget that shares data with its whole subtree efficiently; the engine behind <code>.of</code>.</dd>
+          <dt>MediaQuery</dt><dd>Ancestor exposing screen size, orientation, text-scale, safe-area insets, and more.</dd>
+        </dl>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="0">
+          <p class="stem">What does <code>Theme.of(context)</code> actually do under the hood?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Walks up the element tree from <code>context</code> to the nearest <code>Theme</code> ancestor.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Reads a global singleton holding the app's current theme.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Searches every widget on screen for one tagged as the theme.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Reconstructs the theme from platform brightness each call.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>It walks upward from your position via <code>context</code> to the closest <code>Theme</code>. That's why it's location-sensitive — a global singleton (B) or a full scan (C) wouldn't be. It reads an existing widget, it doesn't rebuild the theme (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m5" data-nav="Lifecycle & input" data-num="M5">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 5 of 12 &nbsp;·&nbsp; <span class="pill mid">core</span></p>
+        <h2>The State lifecycle &amp; handling input</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Know where to start work (subscriptions, controllers, timers) and where to clean it up — the native <code>viewDidLoad</code>/<code>onDestroy</code> equivalents.</p>
+      </div>
+
+      <p>
+        <code>build</code> is for describing, not for doing. So the side-effecting work — subscribing to a
+        stream, creating an animation controller, starting a timer — belongs in the <code>State</code>
+        lifecycle methods, which mirror the native ones you already use.
+      </p>
+
+      <table>
+        <thead><tr><th>Flutter</th><th>iOS / Android</th><th>Use it to…</th></tr></thead>
+        <tbody>
+          <tr><td><code>initState()</code></td><td><code>viewDidLoad</code> / <code>onCreate</code></td><td>Set up controllers, subscriptions. Runs once.</td></tr>
+          <tr><td><code>didChangeDependencies()</code></td><td>—</td><td>React when an inherited dependency (theme, locale) changes.</td></tr>
+          <tr><td><code>build()</code></td><td><code>viewWillLayoutSubviews</code>-ish</td><td>Describe UI. Often. Keep it pure.</td></tr>
+          <tr><td><code>didUpdateWidget()</code></td><td>—</td><td>The parent rebuilt with new config; reconcile against old.</td></tr>
+          <tr><td><code>dispose()</code></td><td><code>deinit</code> / <code>onDestroy</code></td><td>Cancel subscriptions, dispose controllers. Runs once.</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        The pairing that matters most is <code>initState</code>/<code>dispose</code>. Anything you create in
+        the first you must tear down in the second, or you leak. Text fields make this concrete: they use a
+        <code>TextEditingController</code>, which you own.
+      </p>
+
+      <div class="code-wrap ok">
+        <div class="code-tag"><span>search_field.dart</span><span>create in initState, free in dispose</span></div>
+<pre><code><span class="k">class</span> _<span class="ty">SearchState</span> <span class="k">extends</span> <span class="ty">State</span>&lt;<span class="ty">Search</span>&gt; {
+  <span class="k">late</span> <span class="k">final</span> <span class="ty">TextEditingController</span> _controller;
+
+  <span class="a">@override</span>
+  <span class="k">void</span> <span class="f">initState</span>() {
+    <span class="k">super</span>.<span class="f">initState</span>();
+    _controller = <span class="ty">TextEditingController</span>();
+  }
+
+  <span class="a">@override</span>
+  <span class="k">void</span> <span class="f">dispose</span>() {
+    _controller.<span class="f">dispose</span>();   <span class="c">// or you leak the controller</span>
+    <span class="k">super</span>.<span class="f">dispose</span>();
+  }
+
+  <span class="a">@override</span>
+  <span class="ty">Widget</span> <span class="f">build</span>(<span class="ty">BuildContext</span> context) =&gt;
+      <span class="ty">TextField</span>(controller: _controller);
+}</code></pre>
+      </div>
+
+      <p>
+        Note <code>late final</code>: the controller is set exactly once, in <code>initState</code>, not at
+        the declaration — because you want it created when the State mounts, not before. Also note that both
+        <code>initState</code> and <code>dispose</code> call <code>super</code>; forgetting that is a common
+        early slip.
+      </p>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>initState()</dt><dd>First method called on a State. Set up long-lived resources here.</dd>
+          <dt>dispose()</dt><dd>Last method called. Release everything you created in <code>initState</code>.</dd>
+          <dt>TextEditingController</dt><dd>Owns the text and selection of a field. You create and dispose it.</dd>
+          <dt>controller</dt><dd>General pattern: an object you own that drives a widget (text, scroll, animation, tabs).</dd>
+        </dl>
+      </div>
+
+      <div class="ex">
+        <p class="eyebrow">Exercise</p>
+        <h3>Spot the leak</h3>
+        <p>
+          A teammate subscribes to a location <code>Stream</code> in <code>initState</code> with
+          <code>_sub = stream.listen(...)</code>, but the widget causes battery drain long after it leaves
+          the screen. What did they forget, and where does it go?
+        </p>
+        <button class="reveal" data-target="sol-m5">Show solution</button>
+        <div class="sol" id="sol-m5">
+          <p style="margin-bottom:.6rem">
+            They never cancelled the subscription. It must be cancelled in <code>dispose</code>:
+          </p>
+<pre><code><span class="a">@override</span>
+<span class="k">void</span> <span class="f">dispose</span>() {
+  _sub.<span class="f">cancel</span>();      <span class="c">// stop listening when we leave</span>
+  <span class="k">super</span>.<span class="f">dispose</span>();
+}</code></pre>
+          <p class="small" style="margin-top:.6rem;margin-bottom:0">
+            Every resource created in <code>initState</code> needs a matching teardown in
+            <code>dispose</code>. Streams, controllers, timers, listeners — all of them.
+          </p>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="1">
+          <p class="stem">Where should you create an <code>AnimationController</code> or subscribe to a stream?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Inside <code>build</code>, so it's ready every frame.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>In <code>initState</code>, and tear it down in <code>dispose</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>In the widget's constructor.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>In a top-level global so it's shared everywhere.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p><code>initState</code> runs once when the State mounts — the right home for setup — paired with <code>dispose</code> for teardown. In <code>build</code> you'd recreate it constantly (A). The widget's constructor runs on every rebuild and holds no mutable state (C); globals leak and don't scope to the screen (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m6" data-nav="Lists that scroll" data-num="M6">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 6 of 12 &nbsp;·&nbsp; <span class="pill mid">core</span></p>
+        <h2>Lists that scroll: <code>ListView.builder</code></h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Render long, efficient, scrolling lists the way Flutter intends — the direct analogue of <code>UITableView</code> / <code>RecyclerView</code>.</p>
+      </div>
+
+      <p>
+        You could build a list by dumping every item into a <code>Column</code> inside a
+        <code>SingleChildScrollView</code>. For ten items, fine. For ten thousand, you'd build ten thousand
+        widgets up front and run out of memory. The native answer is cell recycling; Flutter's is
+        <strong>lazy building</strong>.
+      </p>
+      <p>
+        <code>ListView.builder</code> takes an item count and a builder callback, and only calls the builder
+        for items near the viewport — building them as they scroll into view and letting off-screen ones go.
+        No delegates, no reuse identifiers, no <code>dequeue</code>. Just a function from index to widget.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>message_list.dart</span><span>lazy, recycled by construction</span></div>
+<pre><code><span class="ty">ListView</span>.<span class="f">builder</span>(
+  itemCount: messages.length,
+  itemBuilder: (<span class="ty">BuildContext</span> context, <span class="k">int</span> i) {
+    <span class="k">final</span> m = messages[i];
+    <span class="k">return</span> <span class="ty">ListTile</span>(
+      leading: <span class="ty">CircleAvatar</span>(child: <span class="ty">Text</span>(m.initials)),
+      title: <span class="ty">Text</span>(m.sender),
+      subtitle: <span class="ty">Text</span>(m.preview),
+      onTap: () =&gt; _open(m),
+    );
+  },
+)</code></pre>
+      </div>
+
+      <p>
+        Compare the mental overhead. A <code>UITableView</code> needs a data source, cell registration, and
+        careful reuse to avoid showing stale content in recycled cells. Here the builder is a pure function
+        of the index — there's no recycled cell to accidentally show the wrong data, because each visible
+        item is described fresh. The performance is equivalent; the footguns are gone.
+      </p>
+
+      <details>
+        <summary>Learn more — separators, slivers, and infinite scroll</summary>
+        <div class="det-body">
+          <p>
+            <code>ListView.separated</code> adds a builder for the dividers between items.
+            For headers that pin, parallax effects, or grids and lists that share one scroll view, you
+            graduate to <strong>slivers</strong> (<code>CustomScrollView</code> with
+            <code>SliverList</code>, <code>SliverAppBar</code>). Slivers are the low-level scrollable
+            protocol; <code>ListView</code> is a friendly wrapper over one.
+          </p>
+          <p>
+            Infinite scroll is just: watch a <code>ScrollController</code>, and when you near the bottom,
+            fetch the next page and <code>setState</code> with the longer list. No special API needed.
+          </p>
+        </div>
+      </details>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>ListView.builder</dt><dd>A lazily-built scrolling list; calls its builder only for items near the screen.</dd>
+          <dt>itemBuilder</dt><dd>Callback from an index to the widget for that row.</dd>
+          <dt>ListTile</dt><dd>A ready-made row with leading/title/subtitle/trailing slots and a tap handler.</dd>
+          <dt>Sliver</dt><dd>A lower-level scrollable region; the building block of advanced scroll effects.</dd>
+        </dl>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="3">
+          <p class="stem">Why prefer <code>ListView.builder</code> over a <code>Column</code> of all items in a scroll view for a 5,000-row list?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>A <code>Column</code> can't be placed inside a scroll view.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span><code>builder</code> automatically caches rows to disk.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Only <code>builder</code> lists support tap handlers.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>It builds only the rows near the viewport instead of all 5,000 at once.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Lazy building keeps memory and startup cost proportional to what's visible, not to the whole list. A Column <em>can</em> go in a scroll view (A) — it's just eager. There's no disk caching (B), and taps work anywhere (C).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m7" data-nav="Navigation" data-num="M7">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 7 of 12 &nbsp;·&nbsp; <span class="pill mid">core</span></p>
+        <h2>Navigation: pushing and popping screens</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Move between screens with the <code>Navigator</code> stack, pass data forward, and get a result back — the analogue of <code>pushViewController</code> / starting an Activity for a result.</p>
+      </div>
+
+      <p>
+        A screen in Flutter is called a <strong>route</strong>, and routes live on a stack managed by the
+        <code>Navigator</code>. It's exactly the push/pop model you know from
+        <code>UINavigationController</code> and the Android back stack. Pushing a route slides a new screen
+        on top; popping removes it and reveals the one beneath.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>navigation.dart</span><span>push a screen, await a result</span></div>
+<pre><code><span class="c">// go to a detail screen, passing data in via its constructor</span>
+<span class="k">final</span> picked = <span class="k">await</span> <span class="ty">Navigator</span>.<span class="f">push</span>&lt;<span class="ty">Color</span>&gt;(
+  context,
+  <span class="ty">MaterialPageRoute</span>(
+    builder: (context) =&gt; <span class="ty">ColorPickerScreen</span>(title: <span class="s">'Pick'</span>),
+  ),
+);
+
+<span class="c">// back on the first screen, `picked` is whatever the second popped with</span>
+<span class="k">if</span> (picked != <span class="k">null</span>) <span class="f">setState</span>(() =&gt; _color = picked);</code></pre>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>color_picker_screen.dart</span><span>return a value by popping</span></div>
+<pre><code><span class="ty">Navigator</span>.<span class="f">pop</span>(context, <span class="ty">Colors</span>.teal);  <span class="c">// pops &amp; returns teal</span></code></pre>
+      </div>
+
+      <p>
+        Two things stand out for a native developer. First, you pass data <em>into</em> a screen the obvious
+        way — as constructor arguments to its widget — not through a segue or an Intent extra. Second,
+        getting a result back is just <code>await</code>ing the <code>push</code>: the future completes when
+        the pushed route pops, with whatever value it popped. No delegate protocol, no
+        <code>onActivityResult</code>. It reads like a function call that happens to draw a screen.
+      </p>
+
+      <details>
+        <summary>Learn more — named routes and the case for a router package</summary>
+        <div class="det-body">
+          <p>
+            You can register named routes (<code>Navigator.pushNamed(context, '/settings')</code>) for a
+            central table of destinations. But for anything with deep links, web URLs, or nested navigation,
+            the community standard is a declarative router package such as <strong>go_router</strong>, which
+            maps URL patterns to screens and handles the browser's address bar on Flutter web. Learn the raw
+            <code>Navigator</code> first — <code>go_router</code> sits on top of it — then adopt a router when
+            your navigation grows real structure.
+          </p>
+        </div>
+      </details>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>Route</dt><dd>One screen on the navigation stack.</dd>
+          <dt>Navigator</dt><dd>The widget managing the route stack; you call <code>push</code> and <code>pop</code> on it.</dd>
+          <dt>MaterialPageRoute</dt><dd>A route with the platform's standard screen transition.</dd>
+          <dt>pop result</dt><dd>The value passed to <code>pop</code>, delivered to whoever <code>await</code>ed the <code>push</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">How do you get a value back from a screen you pushed (like a picked date)?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Implement a delegate protocol the pushed screen calls.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Read a shared global that the pushed screen writes to.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span><code>await</code> the <code>Navigator.push</code>; it completes with the value passed to <code>pop</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Override <code>onActivityResult</code> on the first screen.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p><code>push</code> returns a <code>Future</code> that resolves when the route pops, carrying the pop value. Flutter needs no delegate protocol (A), no shared globals (B), and has no <code>onActivityResult</code> (D) — the async return replaces all of that.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m8" data-nav="Async UI" data-num="M8">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 8 of 12 &nbsp;·&nbsp; <span class="pill hard">trickier</span></p>
+        <h2>Async UI: <code>Future</code>, <code>Stream</code>, and builders</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Render UI that depends on data arriving later — a network fetch, a live stream — without manually juggling loading and error states.</p>
+      </div>
+
+      <p>
+        Most screens show something that isn't ready yet: a profile being fetched, a price ticking over a
+        socket. Because your UI is a function of your data, the question becomes "what's the description while
+        the data is still loading, or if it failed?" Flutter answers with <em>builder widgets</em> that hand
+        you the current async status and let you return a widget for each case.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>profile.dart</span><span>FutureBuilder — one value, later</span></div>
+<pre><code><span class="ty">FutureBuilder</span>&lt;<span class="ty">User</span>&gt;(
+  future: _fetchUser(id),          <span class="c">// a Future&lt;User&gt;</span>
+  builder: (context, snapshot) {
+    <span class="k">if</span> (snapshot.connectionState != <span class="ty">ConnectionState</span>.done) {
+      <span class="k">return</span> <span class="k">const</span> <span class="ty">CircularProgressIndicator</span>();  <span class="c">// loading</span>
+    }
+    <span class="k">if</span> (snapshot.hasError) {
+      <span class="k">return</span> <span class="ty">Text</span>(<span class="s">'Failed: ${snapshot.error}'</span>); <span class="c">// error</span>
+    }
+    <span class="k">return</span> <span class="ty">Text</span>(snapshot.data!.name);              <span class="c">// success</span>
+  },
+)</code></pre>
+      </div>
+
+      <p>
+        The <code>snapshot</code> is a little bundle describing "where is this async operation right now" —
+        still waiting, done with data, or done with an error. You branch on it and return the appropriate
+        widget. There's no manual "hide the spinner, show the content" toggling of view visibility; you
+        describe all three states declaratively and Flutter shows whichever matches.
+      </p>
+      <p>
+        For a sequence of values over time — a websocket, sensor readings, a database query that re-emits on
+        change — use <code>StreamBuilder</code> with a <code>Stream</code>. Same shape; it just rebuilds each
+        time a new value arrives.
+      </p>
+
+      <div class="trap">
+        <p class="eyebrow">Don't create the future in build</p>
+        <p>
+          Passing <code>future: _fetchUser(id)</code> <em>directly</em> in <code>build</code> means a new
+          fetch starts on every rebuild — every parent rebuild refires your network call. Create the future
+          once in <code>initState</code> and store it in a field, then pass that field to the
+          <code>FutureBuilder</code>. (This is why some teams skip the builders for a state-management
+          solution — module 9.)
+        </p>
+      </div>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>Future&lt;T&gt;</dt><dd>A single value that arrives later — a network response, a file read.</dd>
+          <dt>Stream&lt;T&gt;</dt><dd>A sequence of values over time — socket messages, location updates.</dd>
+          <dt>FutureBuilder</dt><dd>Rebuilds based on a Future's state: waiting, done-with-data, or error.</dd>
+          <dt>snapshot</dt><dd>The object describing an async operation's current status and value/error.</dd>
+        </dl>
+      </div>
+
+      <div class="ex">
+        <p class="eyebrow">Exercise</p>
+        <h3>Three states, one widget</h3>
+        <p>
+          You have a <code>Stream&lt;int&gt;</code> of live temperatures. Describe a <code>StreamBuilder</code>
+          that shows a spinner until the first reading, then the temperature, and handles error. Which
+          builder, and what do you branch on?
+        </p>
+        <button class="reveal" data-target="sol-m8">Show solution</button>
+        <div class="sol" id="sol-m8">
+<pre><code><span class="ty">StreamBuilder</span>&lt;<span class="k">int</span>&gt;(
+  stream: _temperatures,
+  builder: (context, snap) {
+    <span class="k">if</span> (snap.hasError) <span class="k">return</span> <span class="k">const</span> <span class="ty">Text</span>(<span class="s">'—'</span>);
+    <span class="k">if</span> (!snap.hasData)  <span class="k">return</span> <span class="k">const</span> <span class="ty">CircularProgressIndicator</span>();
+    <span class="k">return</span> <span class="ty">Text</span>(<span class="s">'${snap.data}°C'</span>);
+  },
+)</code></pre>
+          <p class="small" style="margin-top:.6rem;margin-bottom:0">
+            <code>hasData</code> is false until the first value, so the spinner covers the initial wait; each
+            new emission rebuilds with the latest reading. Store <code>_temperatures</code> in a field, not
+            inline.
+          </p>
+        </div>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="0">
+          <p class="stem">You put <code>future: fetch()</code> inline in <code>build</code> and the network call fires over and over. Why?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Each rebuild re-runs <code>build</code>, calling <code>fetch()</code> and creating a new Future.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span><code>FutureBuilder</code> retries failed futures automatically.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>The Future is being garbage-collected mid-flight and restarted.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span><code>await</code> loops until the value stops changing.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p><code>build</code> runs often, and each run calls <code>fetch()</code> afresh, so a new request starts each time. The fix is to create the Future once (in <code>initState</code>) and hold it in a field. It's not auto-retry (B), GC (C), or looping (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m9" data-nav="Managing state" data-num="M9">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 9 of 12 &nbsp;·&nbsp; <span class="pill hard">trickier</span></p>
+        <h2>State beyond one widget</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Share state across many widgets without threading it through every constructor — and know how the ecosystem's solutions relate, so the library zoo stops being intimidating.</p>
+      </div>
+
+      <p>
+        <code>setState</code> is perfect for state a single widget owns. But real apps have state many
+        screens care about: the signed-in user, the cart, a theme choice. Passing it down by constructor
+        through ten layers ("prop drilling") gets miserable fast. You need a way to <em>lift</em> state up and
+        let interested widgets read it from anywhere below.
+      </p>
+
+      <p>
+        The techniques form a ladder, and every rung is the same core idea — put the state above the widgets
+        that need it, and expose it through the tree:
+      </p>
+
+      <div class="cards">
+        <div class="card">
+          <p class="eyebrow" style="color:var(--state)">Rung 1</p>
+          <h3>Lift state up</h3>
+          <p>Move the state into the nearest common ancestor and pass values down plus callbacks up. No
+          libraries. The right first move, and often enough.</p>
+        </div>
+        <div class="card">
+          <p class="eyebrow" style="color:var(--element)">Rung 2</p>
+          <h3>InheritedWidget</h3>
+          <p>The built-in mechanism (from module 4) to expose data to a whole subtree efficiently. Powerful,
+          a little verbose to write by hand — which is why libraries wrap it.</p>
+        </div>
+        <div class="card">
+          <p class="eyebrow" style="color:var(--widget)">Rung 3</p>
+          <h3>A package</h3>
+          <p><strong>Provider</strong>, <strong>Riverpod</strong>, <strong>Bloc</strong>. Each is
+          ergonomics over the same idea: hold state somewhere central, rebuild only the widgets that read
+          the parts that changed.</p>
+        </div>
+      </div>
+
+      <p>
+        Don't reach for a big library on day one. Build a screen or two with <code>setState</code> and lifted
+        state; feel where it hurts. The pain — "I'm passing this callback through five widgets that don't
+        care about it" — is what the packages remove, and you'll appreciate them far more once you've felt
+        the problem they solve. When you do choose one, <strong>Riverpod</strong> is the common modern
+        default; <strong>Bloc</strong> suits teams that want a strict, event-driven structure.
+      </p>
+
+      <details>
+        <summary>Learn more — the one rule that keeps state manageable</summary>
+        <div class="det-body">
+          <p>
+            Whatever tool you use, keep a clean split between <em>ephemeral</em> UI state and
+            <em>app</em> state. Ephemeral state — the current tab, whether a dropdown is open, an
+            animation's progress — belongs in a local <code>State</code> with <code>setState</code>; no
+            library needed and none wanted. App state — anything more than one screen reads, or that should
+            outlive a screen — is what you lift and share.
+          </p>
+          <p>
+            Most "which state management should I use?" agonising evaporates once you sort each piece of
+            state into one of those two buckets. Ephemeral stays local; shared goes up. The library only
+            governs the second bucket.
+          </p>
+        </div>
+      </details>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">A checkbox's "is it ticked" state is read by nothing but the checkbox itself. Where should it live?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>In a global Provider so it's centrally managed.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>In an <code>InheritedWidget</code> near the app root.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>In the widget's own <code>State</code>, via <code>setState</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>In a database, reloaded on each build.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>That's ephemeral, single-widget state — local <code>State</code> with <code>setState</code> is exactly right, and reaching for a global tool (A, B) or persistence (D) is overkill that adds coupling for nothing. Lift state up only when something <em>else</em> needs to read it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m10" data-nav="Theming & Material" data-num="M10">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 10 of 12 &nbsp;·&nbsp; <span class="pill easy">gentle</span></p>
+        <h2>Material, Cupertino &amp; theming</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Scaffold a real screen with the Material widgets, understand what <code>MaterialApp</code> and <code>Scaffold</code> give you, and theme the whole app from one place.</p>
+      </div>
+
+      <p>
+        Flutter draws every pixel itself, so it ships two complete design systems as widget libraries:
+        <strong>Material</strong> (Google's, the default, works on both platforms) and
+        <strong>Cupertino</strong> (Apple's look). Most teams build in Material for both platforms; you reach
+        for Cupertino widgets when you specifically want iOS-native styling.
+      </p>
+      <p>
+        Two widgets anchor almost every Material app. <code>MaterialApp</code> sits at the very top and
+        provides theming, navigation, and localisation to everything below. <code>Scaffold</code> gives a
+        single screen its standard furniture: an app bar, a body, a floating action button, a drawer,
+        bottom navigation.
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-tag"><span>app.dart</span><span>the standard skeleton</span></div>
+<pre><code><span class="ty">MaterialApp</span>(
+  theme: <span class="ty">ThemeData</span>(
+    colorScheme: <span class="ty">ColorScheme</span>.<span class="f">fromSeed</span>(
+      seedColor: <span class="ty">Colors</span>.indigo,   <span class="c">// whole palette from one colour</span>
+    ),
+    useMaterial3: <span class="k">true</span>,
+  ),
+  home: <span class="ty">Scaffold</span>(
+    appBar: <span class="ty">AppBar</span>(title: <span class="k">const</span> <span class="ty">Text</span>(<span class="s">'Inbox'</span>)),
+    body: <span class="k">const</span> <span class="ty">MessageList</span>(),
+    floatingActionButton: <span class="ty">FloatingActionButton</span>(
+      onPressed: _compose,
+      child: <span class="k">const</span> <span class="ty">Icon</span>(<span class="ty">Icons</span>.edit),
+    ),
+  ),
+)</code></pre>
+      </div>
+
+      <p>
+        Note <code>ColorScheme.fromSeed</code>: give it one seed colour and Material 3 derives a full,
+        accessible light-and-dark palette. Because every Material widget reads its colours from the theme via
+        <code>Theme.of(context)</code> (module 4), changing that seed restyles the entire app — buttons,
+        app bars, switches, all of it — from a single line. That's the theming payoff of "everything reads
+        from an ancestor".
+      </p>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>MaterialApp</dt><dd>Root widget wiring up theme, navigation and localisation for a Material app.</dd>
+          <dt>Scaffold</dt><dd>The layout for one screen: app bar, body, FAB, drawer, bottom bar.</dd>
+          <dt>ThemeData</dt><dd>The app's design tokens — colours, typography, component styling.</dd>
+          <dt>Cupertino</dt><dd>The widget set styled to match iOS, for when you want Apple's native look.</dd>
+        </dl>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="1">
+          <p class="stem">You change the <code>seedColor</code> in <code>ThemeData</code> and the whole app restyles. Why does one line reach everything?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Flutter recompiles each widget's colour constants at build time.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Material widgets read their colours from the ancestor theme via <code>Theme.of(context)</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>The seed colour is written into a global variable every widget imports.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Each widget polls the theme once per frame.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Widgets don't hardcode colours — they look up the nearest <code>Theme</code> through <code>context</code>, so replacing it re-colours them all. It's not recompilation (A), a global (C), or polling (D); it's the same inherited-data mechanism from module 4.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m11" data-nav="Keys" data-num="M11">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 11 of 12 &nbsp;·&nbsp; <span class="pill hard">the subtle one</span></p>
+        <h2>Keys: when identity matters</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Understand the one situation where Flutter's element-matching guesses wrong, and how a <code>Key</code> tells it which state belongs to which widget.</p>
+      </div>
+
+      <p>
+        Recall §3: when rebuilding, Flutter matches each new widget to an existing element by position and
+        type, and preserves the element's <code>State</code> when they match. That heuristic is right almost
+        always — and wrong in one specific, memorable case: <strong>reordering or removing items in a list of
+        stateful widgets of the same type.</strong>
+      </p>
+      <p>
+        Picture three <code>TodoTile</code>s, each stateful (say each holds a half-typed edit). You delete
+        the first. The list now has two widgets; Flutter matches them by position to the first two
+        <em>elements</em> — so the second tile's in-progress edit stays attached to the first position. The
+        widgets moved but the state didn't follow, because position was the only thing Flutter had to match
+        on. Visually: the wrong row keeps the wrong state.
+      </p>
+
+      <div class="cmp">
+        <div>
+          <h4>No keys — state sticks to position</h4>
+<pre><code><span class="ty">Column</span>(children: [
+  <span class="ty">TodoTile</span>(todo: a),
+  <span class="ty">TodoTile</span>(todo: b),
+])
+<span class="c">// reorder → State stays put,</span>
+<span class="c">// data swaps under it. Bug.</span></code></pre>
+        </div>
+        <div>
+          <h4>Keys — state follows identity</h4>
+<pre><code><span class="ty">Column</span>(children: [
+  <span class="ty">TodoTile</span>(key: <span class="ty">ValueKey</span>(a.id), todo: a),
+  <span class="ty">TodoTile</span>(key: <span class="ty">ValueKey</span>(b.id), todo: b),
+])
+<span class="c">// reorder → State follows its key.</span>
+<span class="c">// Correct.</span></code></pre>
+        </div>
+      </div>
+
+      <p>
+        A <code>Key</code> gives a widget a stable identity independent of position. With
+        <code>ValueKey(item.id)</code>, Flutter matches new widgets to old elements by <em>key</em> first, so
+        each tile's state travels with its data no matter how the list is reordered. The rule of thumb:
+        <strong>add keys when you have a list of stateful widgets of the same type that can reorder, insert,
+        or delete.</strong> Static layouts almost never need them.
+      </p>
+
+      <div class="trap">
+        <p class="eyebrow">Don't cargo-cult keys</p>
+        <p>
+          Keys are not a general "make it work" charm, and sprinkling them everywhere can <em>cause</em> bugs
+          by defeating the reuse you actually want. If your widgets are stateless, or the list never changes
+          order, you almost certainly don't need a key. Add one when you can name the exact reorder/insert
+          scenario it fixes.
+        </p>
+      </div>
+
+      <div class="gloss">
+        <p class="eyebrow">Glossary</p>
+        <dl class="kv">
+          <dt>Key</dt><dd>A stable identity for a widget, used during matching to pair it with the right element/state.</dd>
+          <dt>ValueKey</dt><dd>A key derived from a value you already have, like an item's id.</dd>
+          <dt>GlobalKey</dt><dd>A heavier key giving direct access to a widget's state or element from elsewhere. Use sparingly.</dd>
+        </dl>
+      </div>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="3">
+          <p class="stem">You reorder a list of stateful tiles and their internal state ends up on the wrong rows. The fix is to…</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>Wrap each tile in <code>setState</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>Make the tiles <code>const</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>Move the list into an <code>InheritedWidget</code>.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>Give each tile a stable <code>ValueKey</code> based on its item's id.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>A stable key makes Flutter match state to identity rather than position, so each tile's state follows its data. <code>setState</code> (A) triggers the very rebuild that misbehaves; <code>const</code> (B) and inherited widgets (C) address unrelated concerns.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="m12" data-nav="Tooling & next steps" data-num="M12">
+      <div class="sec-head">
+        <p class="eyebrow">Part 2 · Module 12 of 12 &nbsp;·&nbsp; <span class="pill easy">wrap-up</span></p>
+        <h2>Tooling, testing &amp; where to go next</h2>
+      </div>
+
+      <div class="objective">
+        <p class="eyebrow">Objective</p>
+        <p>Meet the daily tools that make Flutter pleasant — hot reload, DevTools, widget tests — and get an honest map of what's still ahead.</p>
+      </div>
+
+      <p>
+        Flutter's headline feature for day-to-day work is <strong>hot reload</strong>. Save a file and your
+        running app updates in well under a second, <em>keeping its current state</em> — you stay on the same
+        screen, with the same data, and just see your change. After years of rebuild-and-relaunch cycles on
+        native, this alone changes how you work: you tweak a padding, glance, tweak again, in a tight loop.
+      </p>
+      <p>
+        When something's off, <strong>Flutter DevTools</strong> gives you a live widget inspector (tap a
+        pixel, see its widget tree), a layout explorer that visualises those constraints from module 3, plus
+        performance, memory, and network views. The inspector especially is worth opening early — seeing your
+        three trees rendered live cements everything in Part 1.
+      </p>
+
+      <p>
+        Testing comes in three tiers, and the middle one is Flutter's sweet spot:
+      </p>
+      <table>
+        <thead><tr><th>Tier</th><th>What it checks</th><th>Speed</th></tr></thead>
+        <tbody>
+          <tr><td>Unit test</td><td>Plain Dart logic — no widgets.</td><td>Instant.</td></tr>
+          <tr><td>Widget test</td><td>A widget's behaviour: pump it, tap, assert what's on screen.</td><td>Fast, no device.</td></tr>
+          <tr><td>Integration test</td><td>The whole app on a real device or emulator.</td><td>Slow.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="code-wrap ok">
+        <div class="code-tag"><span>counter_test.dart</span><span>a widget test — no device needed</span></div>
+<pre><code><span class="f">testWidgets</span>(<span class="s">'tapping increments the counter'</span>, (tester) <span class="k">async</span> {
+  <span class="k">await</span> tester.<span class="f">pumpWidget</span>(<span class="k">const</span> <span class="ty">MyApp</span>());
+  <span class="f">expect</span>(<span class="f">find</span>.<span class="f">text</span>(<span class="s">'0'</span>), findsOneWidget);
+
+  <span class="k">await</span> tester.<span class="f">tap</span>(<span class="f">find</span>.<span class="f">byIcon</span>(<span class="ty">Icons</span>.add));
+  <span class="k">await</span> tester.<span class="f">pump</span>();               <span class="c">// let the rebuild happen</span>
+
+  <span class="f">expect</span>(<span class="f">find</span>.<span class="f">text</span>(<span class="s">'1'</span>), findsOneWidget);
+});</code></pre>
+      </div>
+
+      <p>
+        Widget tests run in seconds with no emulator, and because your whole UI is a function of state,
+        they're unusually reliable — you pump a widget, simulate taps, and assert on what's rendered.
+        Coming from native UI testing's flakiness, this is a genuine upgrade.
+      </p>
+
+      <h3 style="margin:2rem 0 .7rem">The honest difficulty map</h3>
+      <p>
+        Now that the vocabulary means something, here's what's still ahead — ranked so you can tell a
+        genuinely hard topic from a gap in your understanding.
+      </p>
+      <table>
+        <thead><tr><th>Topic</th><th>Why it takes time</th></tr></thead>
+        <tbody>
+          <tr><td>Layout &amp; constraints</td><td>The model is simple; applying it to real designs takes reps. <span class="pill hard">tier 1</span></td></tr>
+          <tr><td>State management</td><td>Not the libraries — deciding what state goes where. <span class="pill hard">tier 1</span></td></tr>
+          <tr><td>Async &amp; rebuild timing</td><td>Where futures are created, when builders re-fire. <span class="pill mid">tier 2</span></td></tr>
+          <tr><td>Animations</td><td>Controllers, tweens, and the implicit/explicit split. <span class="pill mid">tier 2</span></td></tr>
+          <tr><td>Keys &amp; the element tree</td><td>Rarely needed, confusing when it is. <span class="pill mid">tier 2</span></td></tr>
+          <tr><td>Slivers &amp; custom render</td><td>The deep end of scrolling and painting. <span class="pill easy">tier 3</span></td></tr>
+          <tr><td>Platform channels</td><td>Calling native code. Only when you need a native API. <span class="pill easy">tier 3</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:1.8rem 0 .7rem">Where to go next</h3>
+      <table>
+        <thead><tr><th>Resource</th><th>Reach for it when</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://docs.flutter.dev/">docs.flutter.dev</a></td><td>The canonical docs, cookbook, and samples. Start here.</td></tr>
+          <tr><td><a href="https://dart.dev/language">dart.dev/language</a></td><td>You want the language properly, beyond §4.</td></tr>
+          <tr><td><a href="https://docs.flutter.dev/ui/widgets">The widget catalog</a></td><td>You need "what widget does X" — browsable with pictures.</td></tr>
+          <tr><td><a href="https://www.youtube.com/@flutterdev">Widget of the Week</a></td><td>Two-minute videos, one widget each. Great habit.</td></tr>
+          <tr><td><a href="https://api.flutter.dev/">api.flutter.dev</a></td><td>Daily. The API reference is thorough and full of examples.</td></tr>
+          <tr><td><a href="https://pub.dev/">pub.dev</a></td><td>Finding and vetting packages — check popularity and maintenance.</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        One closing thought, and it's the most useful sentence here. Nearly every Flutter surprise —
+        the stale label, the overflow stripe, the form that resets, the wrong row's state — comes back to one
+        of the ideas in Part 1: UI is a function of data, and there are three trees. When something baffles
+        you, don't reach for a workaround. Ask which of those two ideas you've bumped into. That reframe is
+        what turns the first fortnight from a fight into a conversation.
+      </p>
+
+      <div class="quiz">
+        <p class="eyebrow">Check yourself</p>
+        <div class="q" data-a="2">
+          <p class="stem">What makes hot reload different from a normal rebuild-and-relaunch?</p>
+          <div class="opts">
+            <label class="opt"><input type="radio"><span class="mk">A</span><span>It compiles to native code faster than the release build.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">B</span><span>It runs your widget tests before applying the change.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">C</span><span>It applies code changes to the running app while preserving its current state.</span></label>
+            <label class="opt"><input type="radio"><span class="mk">D</span><span>It hot-swaps only CSS-like styling, never logic.</span></label>
+          </div>
+          <div class="q-actions"><button class="validate">Validate</button><span class="verdict"></span></div>
+          <div class="explain">
+            <p>Hot reload injects updated code into the live app and rebuilds from your existing state, so you stay on the same screen — the tight loop that makes Flutter pleasant. It's not about release-build speed (A), doesn't run tests (B), and applies to logic too, not just styling (D).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        A self-paced companion for Flutter, written for developers who already build native iOS and Android
+        apps. Structured after the official learning path at docs.flutter.dev. Progress is stored in this
+        browser only — nothing is sent anywhere.
+      </p>
+    </footer>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     Storage. Every access goes through here, so a browser that
+     blocks localStorage (private mode, file:// in some setups)
+     degrades to "progress isn't remembered" rather than a crash.
+  --------------------------------------------------------------- */
+  var KEY = 'flutterbook.state';
+  var THEME_KEY = 'flutterbook.theme';
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return { answers: {}, revealed: {} };
+      var parsed = JSON.parse(raw);
+      return {
+        answers: (parsed && typeof parsed.answers === 'object' && parsed.answers) || {},
+        revealed: (parsed && typeof parsed.revealed === 'object' && parsed.revealed) || {}
+      };
+    } catch (e) {
+      return { answers: {}, revealed: {} };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) { /* nothing to do — the page keeps working in memory */ }
+  }
+
+  var state = loadState();
+
+  /* ---------------------------------------------------------------
+     Theme
+  --------------------------------------------------------------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function labelTheme() {
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light' : 'Dark';
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    labelTheme();
+  });
+
+  /* Follow the browser preference until the reader overrides it. */
+  if (media && media.addEventListener) {
+    media.addEventListener('change', function (ev) {
+      var chosen = null;
+      try { chosen = localStorage.getItem(THEME_KEY); } catch (e) {}
+      if (chosen !== 'light' && chosen !== 'dark') {
+        root.setAttribute('data-theme', ev.matches ? 'dark' : 'light');
+        labelTheme();
+      }
+    });
+  }
+  labelTheme();
+
+  /* ---------------------------------------------------------------
+     Contents rail, built from the sections themselves
+  --------------------------------------------------------------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-nav]'));
+  var toc = document.getElementById('toc');
+  var tocLinks = {};
+
+  sections.forEach(function (sec) {
+    var a = document.createElement('a');
+    a.href = '#' + sec.id;
+    var num = document.createElement('span');
+    num.className = 'n';
+    num.textContent = sec.getAttribute('data-num') || '';
+    var txt = document.createElement('span');
+    txt.innerHTML = sec.getAttribute('data-nav');
+    a.appendChild(num);
+    a.appendChild(txt);
+    toc.appendChild(a);
+    tocLinks[sec.id] = a;
+  });
+
+  var rail = document.getElementById('rail');
+  var navToggle = document.getElementById('navToggle');
+
+  navToggle.addEventListener('click', function () {
+    var open = rail.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  toc.addEventListener('click', function () {
+    if (window.matchMedia('(max-width: 1000px)').matches) {
+      rail.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---------------------------------------------------------------
+     Questions
+  --------------------------------------------------------------- */
+  var questions = [];
+
+  document.querySelectorAll('.q').forEach(function (q) {
+    var sec = q.closest('section');
+    var siblings = sec ? sec.querySelectorAll('.q') : [q];
+    var index = Array.prototype.indexOf.call(siblings, q);
+    var id = (sec ? sec.id : 'q') + '-' + index;
+
+    var radios = Array.prototype.slice.call(q.querySelectorAll('input[type="radio"]'));
+    var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var btn = q.querySelector('.validate');
+    var verdict = q.querySelector('.verdict');
+    var answer = parseInt(q.getAttribute('data-a'), 10);
+    var timer = null;
+
+    /* The markup ships without name attributes so that ids stay
+       generated in one place. Grouping the radios is what makes
+       only one option selectable. */
+    radios.forEach(function (r, i) {
+      r.name = id;
+      r.value = String(i);
+      r.setAttribute('aria-label', 'Option ' + String.fromCharCode(65 + i));
+    });
+
+    var record = { id: id, q: q, radios: radios, answer: answer, section: sec };
+
+    function lock(chosen) {
+      q.classList.add('locked');
+      radios.forEach(function (r) { r.disabled = true; });
+      opts.forEach(function (o, i) {
+        if (i === answer) o.classList.add('correct');
+        else if (i === chosen) o.classList.add('chosen-wrong');
+      });
+      var right = chosen === answer;
+      verdict.textContent = right ? 'Correct' : 'Not quite';
+      verdict.className = 'verdict ' + (right ? 'y' : 'n');
+      btn.remove();
+    }
+
+    record.lock = lock;
+
+    /* Selecting an option arms the button, but only after a short
+       pause. On a phone, a tap on the last option sits close enough
+       to the button that the same gesture could reach both. */
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (q.classList.contains('locked')) return;
+        btn.disabled = true;
+        btn.textContent = 'Validate';
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { btn.disabled = false; }, 420);
+      });
+    });
+
+    btn.addEventListener('click', function () {
+      if (q.classList.contains('locked')) return;
+      var chosen = -1;
+      radios.forEach(function (r, i) { if (r.checked) chosen = i; });
+      if (chosen < 0) return;
+      state.answers[id] = chosen;
+      saveState();
+      lock(chosen);
+      refreshProgress();
+    });
+
+    questions.push(record);
+  });
+
+  /* Restore anything already answered. */
+  questions.forEach(function (rec) {
+    if (Object.prototype.hasOwnProperty.call(state.answers, rec.id)) {
+      var chosen = state.answers[rec.id];
+      if (rec.radios[chosen]) rec.radios[chosen].checked = true;
+      rec.lock(chosen);
+    }
+  });
+
+  /* ---------------------------------------------------------------
+     Exercises
+  --------------------------------------------------------------- */
+  document.querySelectorAll('.reveal').forEach(function (btn) {
+    var id = btn.getAttribute('data-target');
+    var box = document.getElementById(id);
+    if (!box) return;
+
+    function open() {
+      box.classList.add('open');
+      btn.textContent = 'Hide solution';
+    }
+    function close() {
+      box.classList.remove('open');
+      btn.textContent = 'Show solution';
+    }
+
+    if (state.revealed[id]) open();
+
+    btn.addEventListener('click', function () {
+      if (box.classList.contains('open')) {
+        close();
+        delete state.revealed[id];
+      } else {
+        open();
+        state.revealed[id] = 1;
+      }
+      saveState();
+    });
+  });
+
+  /* ---------------------------------------------------------------
+     Score and progress
+  --------------------------------------------------------------- */
+  var scoreNum = document.getElementById('scoreNum');
+  var scoreTot = document.getElementById('scoreTot');
+  var meterFill = document.getElementById('meterFill');
+  var meter = document.getElementById('meter');
+
+  scoreTot.textContent = String(questions.length);
+
+  function refreshProgress() {
+    var answered = 0, correct = 0;
+    questions.forEach(function (rec) {
+      if (Object.prototype.hasOwnProperty.call(state.answers, rec.id)) {
+        answered++;
+        if (state.answers[rec.id] === rec.answer) correct++;
+      }
+    });
+
+    scoreNum.textContent = String(correct);
+    var pct = questions.length ? Math.round((answered / questions.length) * 100) : 0;
+    meterFill.style.width = pct + '%';
+    meter.setAttribute('aria-valuenow', String(pct));
+    meter.setAttribute('title', answered + ' of ' + questions.length + ' questions answered · ' + correct + ' correct');
+
+    /* Tick a section in the rail once all its questions are answered. */
+    sections.forEach(function (sec) {
+      var own = questions.filter(function (rec) { return rec.section === sec; });
+      var link = tocLinks[sec.id];
+      if (!link || own.length === 0) return;
+      var all = own.every(function (rec) {
+        return Object.prototype.hasOwnProperty.call(state.answers, rec.id);
+      });
+      link.classList.toggle('done', all);
+    });
+  }
+
+  refreshProgress();
+
+  /* ---------------------------------------------------------------
+     Reset
+  --------------------------------------------------------------- */
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (!window.confirm('Clear your answers and revealed solutions? The theme is kept.')) return;
+    try {
+      localStorage.removeItem(KEY);
+    } catch (e) {}
+    state = { answers: {}, revealed: {} };
+    window.location.reload();
+  });
+
+  /* ---------------------------------------------------------------
+     Hero stepper
+  --------------------------------------------------------------- */
+  var stepper = document.getElementById('heroStepper');
+  if (stepper) {
+    var tabs = Array.prototype.slice.call(stepper.querySelectorAll('[role="tab"]'));
+
+    function show(i) {
+      tabs.forEach(function (t, j) {
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        t.setAttribute('aria-selected', i === j ? 'true' : 'false');
+        t.setAttribute('tabindex', i === j ? '0' : '-1');
+        if (panel) panel.hidden = i !== j;
+      });
+    }
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(i); });
+      t.addEventListener('keydown', function (ev) {
+        var delta = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        if (!delta) return;
+        ev.preventDefault();
+        var next = (i + delta + tabs.length) % tabs.length;
+        show(next);
+        tabs[next].focus();
+      });
+    });
+
+    show(0);
+  }
+
+  /* ---------------------------------------------------------------
+     Scroll: hairline indicator and active section
+  --------------------------------------------------------------- */
+  var bar = document.getElementById('scrollbar');
+  var ticking = false;
+
+  // Where an anchored section comes to rest below the viewport top. Both
+  // scroll-padding-top (on <html>) and scroll-margin-top (on <section>) stack,
+  // so read them from the CSS instead of hardcoding — otherwise the active
+  // marker lands above the section and the previous item stays highlighted.
+  function activationLine() {
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    var margin = sections[0] ? (parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0) : 0;
+    return pad + margin + 8; // small tolerance so the just-landed section counts
+  }
+
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+    bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+
+    var marker = doc.scrollTop + activationLine();
+    var active = sections[0];
+    sections.forEach(function (sec) {
+      if (sec.offsetTop <= marker) active = sec;
+    });
+    for (var id in tocLinks) {
+      if (Object.prototype.hasOwnProperty.call(tocLinks, id)) {
+        tocLinks[id].classList.toggle('on', active && id === active.id);
+      }
+    }
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(onScroll);
+  }, { passive: true });
+
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>

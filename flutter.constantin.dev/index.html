@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flutter for iOS &amp; Android developers — a study companion</title>
-<meta name="description" content="An interactive, self-paced companion for learning Flutter when you already build native mobile apps. Foundations first, then twelve progressive modules with exercises and quizzes.">
+<title>Flutter for iOS, Android &amp; Vue developers — a study companion</title>
+<meta name="description" content="An interactive, self-paced companion for learning Flutter, whether you come from native iOS/Android or from Vue. Foundations with a vocabulary map for declarative frameworks, then twelve progressive modules with exercises and quizzes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -462,7 +462,7 @@ footer p { font-size: .92rem; color: var(--ink-3); }
 
 <header class="bar">
   <div class="bar-in">
-    <a class="brand" href="#top">flutter<span>::</span>study<span class="brand-long">&nbsp;— for iOS &amp; Android devs</span></a>
+    <a class="brand" href="#top">flutter<span>::</span>study<span class="brand-long">&nbsp;— for iOS, Android &amp; Vue devs</span></a>
     <div class="bar-spacer"></div>
     <div class="stat" title="Quiz questions answered">
       <span>score <b id="scoreNum">0</b>/<span id="scoreTot">0</span></span>
@@ -497,12 +497,13 @@ footer p { font-size: .92rem; color: var(--ink-3); }
 
   <main id="main">
     <div id="top" class="hero">
-      <p class="eyebrow">A study companion · Flutter for people who already ship native apps</p>
+      <p class="eyebrow">A study companion · Flutter for people who build iOS, Android or Vue apps</p>
       <h1>Stop mutating views. <i>Describe them instead.</i></h1>
       <p class="lede">
-        On iOS and Android you build a screen once, keep references to its views, and reach back in to
-        change them. Flutter takes that habit away — and gives you something better in return. The whole
-        framework turns on one idea, so let's start with it, using code you could have written last week.
+        If you build native iOS or Android UIs, Flutter asks you to stop keeping references to views and
+        reaching in to change them. If you come from Vue, you already work this way — so for you Flutter is
+        the same idea with different nouns, and there's a vocabulary map below to skip you ahead. Either
+        way the whole framework turns on one loop, so let's start there.
       </p>
 
       <div class="stepper" id="heroStepper">
@@ -580,6 +581,48 @@ footer p { font-size: .92rem; color: var(--ink-3); }
       </div>
     </div>
 
+    <details style="max-width:900px;margin:0 0 3rem">
+      <summary>Already fluent in Vue, SwiftUI or Compose? Open the vocabulary map</summary>
+      <div class="det-body">
+        <p>
+          If you think declaratively already, most of this page is a renaming exercise. Here is the whole
+          Rosetta Stone up front — skim Part 1, then start at whatever module teaches something genuinely
+          new to you. The rows in <span class="t-bad">red type</span> are the three places Flutter really
+          diverges, called out underneath.
+        </p>
+        <table style="max-width:none">
+          <thead><tr><th>Flutter</th><th>Vue</th><th>SwiftUI / Jetpack Compose</th></tr></thead>
+          <tbody>
+            <tr><td><code>Widget</code></td><td>component</td><td><code>View</code> / <code>@Composable</code> fn</td></tr>
+            <tr><td><code>StatelessWidget</code></td><td>stateless / functional component</td><td>plain <code>View</code> / stateless composable</td></tr>
+            <tr><td><code>State</code> + <code>build()</code></td><td><code>ref</code>/<code>reactive</code> + template</td><td><code>@State</code> / <code>remember { mutableStateOf }</code></td></tr>
+            <tr><td style="color:var(--bad)"><code>setState(() =&gt; …)</code></td><td style="color:var(--bad)">— automatic (reactivity)</td><td style="color:var(--bad)">— automatic (<code>@State</code> / snapshots)</td></tr>
+            <tr><td>rebuild</td><td>re-render</td><td>recomposition / body re-eval</td></tr>
+            <tr><td style="color:var(--bad)"><code>Padding</code>, <code>Center</code> (wrapper widgets)</td><td style="color:var(--bad)">CSS / <code>style</code></td><td style="color:var(--bad)"><code>Modifier</code> / <code>.padding()</code></td></tr>
+            <tr><td><code>BuildContext</code></td><td>— (implicit)</td><td><code>EnvironmentValues</code> / implicit</td></tr>
+            <tr><td><code>Theme.of(context)</code></td><td><code>provide</code> / <code>inject</code></td><td><code>@Environment</code> / <code>CompositionLocal</code></td></tr>
+            <tr><td style="color:var(--bad)"><code>const</code> widget</td><td style="color:var(--bad)">— (compiler-managed)</td><td style="color:var(--bad)">skippable / <code>@Stable</code> (inferred)</td></tr>
+            <tr><td><code>ListView.builder</code></td><td><code>v-for</code> (virtualised)</td><td><code>List</code> / <code>LazyColumn</code></td></tr>
+            <tr><td><code>Navigator.push</code></td><td>vue-router</td><td><code>NavigationStack</code> / Navigation</td></tr>
+            <tr><td><code>Key</code></td><td><code>:key</code></td><td><code>.id()</code> / <code>key()</code></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-bottom:.4rem"><strong>The three real divergences</strong> (everything else is just names):</p>
+        <ol style="margin-bottom:0">
+          <li><strong>State updates are explicit.</strong> Flutter has no reactivity proxy and no snapshot
+          system. It does not observe which fields your <code>build</code> read. You mutate data and call
+          <code>setState</code> to <em>announce</em> the change — see module 2. The trade for losing
+          auto-tracking is total predictability.</li>
+          <li><strong>Layout is done with widgets, not modifiers or CSS.</strong> Where Compose chains a
+          <code>Modifier</code> and Vue reaches for CSS, Flutter wraps your widget in another widget —
+          <code>Padding</code>, <code>Center</code>, <code>Expanded</code>. §2 and module 3.</li>
+          <li><strong>You control rebuild scope yourself.</strong> Compose infers skippability and Vue
+          tracks dependencies; in Flutter you keep rebuilds cheap structurally — with <code>const</code>
+          and by splitting widgets. §4 and module 2.</li>
+        </ol>
+      </div>
+    </details>
+
     <!-- ============================ PART 1 ============================ -->
     <section id="f1" data-nav="Describe, don't mutate" data-num="F1">
       <div class="sec-head part">
@@ -619,10 +662,11 @@ footer p { font-size: .92rem; color: var(--ink-3); }
       </div>
 
       <p>
-        If you have written SwiftUI or Jetpack Compose, you already know this feeling — Flutter is the
-        same family of idea, and everything you learned there transfers. If you have not, the adjustment
-        is real but short. The single sentence to hold onto: <strong>you describe the UI as a function of
-        your data, and you change the UI only by changing the data.</strong>
+        If you have written Vue, SwiftUI or Jetpack Compose, you already know this feeling — Flutter is
+        the same family of idea, and everything you learned there transfers (the vocabulary map above the
+        fold is your shortcut). If you're coming from imperative UIKit or Android Views, the adjustment is
+        real but short. The single sentence to hold onto: <strong>you describe the UI as a function of your
+        data, and you change the UI only by changing the data.</strong>
       </p>
 
       <div class="trap">
@@ -843,6 +887,13 @@ footer p { font-size: .92rem; color: var(--ink-3); }
         its State, and its render object) and just updates them with the new configuration. If no, it
         tears that element down and builds a fresh one. Your typed text survives because its
         <em>element</em> survived, even though the <em>widget</em> describing it was replaced.
+      </p>
+
+      <p class="small">
+        If you know Vue's virtual DOM or Compose's recomposition, this is the same reconciliation you've
+        relied on all along — the widget tree is the virtual DOM, the element tree is the mounted instance
+        it diffs against. Flutter just names the layers out loud, which is why module 11's keys will feel
+        like old friends.
       </p>
 
       <figure>
@@ -1219,6 +1270,26 @@ footer p { font-size: .92rem; color: var(--ink-3); }
         rebuild, so Flutter re-runs <code>build</code> before the next frame.
       </p>
 
+      <details>
+        <summary>Coming from Vue or Compose? This is the one that bites</summary>
+        <div class="det-body">
+          <p>
+            In Vue you'd write <code>count.value++</code> and the view just updates; in Compose you mutate a
+            <code>mutableStateOf</code> and it recomposes. Both frameworks <em>observe</em> which state your
+            view read and react automatically. <strong>Flutter does not.</strong> There is no reactive proxy
+            and no snapshot system watching your fields — <code>_count++</code> alone does nothing visible.
+          </p>
+          <p>
+            So the reflex to build is: change the field, then call <code>setState</code> to announce it.
+            And note the granularity — <code>setState</code> rebuilds this <code>State</code>'s
+            <em>entire</em> <code>build</code> method, not just the widgets that read <code>_count</code>.
+            Vue and Compose prune the update graph for you; in Flutter you keep it cheap yourself, by
+            marking subtrees <code>const</code> and by splitting a big <code>build</code> into smaller
+            widgets so an unrelated change rebuilds less. Predictable, but manual.
+          </p>
+        </div>
+      </details>
+
       <figure>
         <svg viewBox="0 0 700 150" role="img" aria-labelledby="svg4t svg4d">
           <title id="svg4t">The setState loop</title>
@@ -1521,6 +1592,13 @@ room than the parent's constraints allow.
         rebuilds only the widgets that actually read it when the data changes. You rarely write one by hand
         early on, but <code>Theme</code>, <code>MediaQuery</code>, and most state-management libraries are
         built on it.
+      </p>
+
+      <p class="small">
+        You've met this pattern before under other names: it's Vue's <code>provide</code> / <code>inject</code>,
+        SwiftUI's <code>@Environment</code>, and Compose's <code>CompositionLocal</code>. Ancestor puts a
+        value into the tree; any descendant reads the nearest one. <code>Theme.of(context)</code> is just
+        the <code>inject</code>/<code>.current</code> side of that deal.
       </p>
 
       <div class="trap">
@@ -2192,6 +2270,13 @@ room than the parent's constraints allow.
         or delete.</strong> Static layouts almost never need them.
       </p>
 
+      <p class="small">
+        This one you already know cold: it is exactly Vue's <code>:key</code> on a <code>v-for</code> and
+        Compose's <code>key(item.id) { … }</code> in a <code>LazyColumn</code>. Same failure without it
+        (state or DOM node sticks to the wrong row on reorder), same fix, same "use a stable id, not the
+        index" caveat. <code>ValueKey(item.id)</code> is <code>:key="item.id"</code>.
+      </p>
+
       <div class="trap">
         <p class="eyebrow">Don't cargo-cult keys</p>
         <p>
@@ -2343,9 +2428,10 @@ room than the parent's constraints allow.
 
     <footer>
       <p>
-        A self-paced companion for Flutter, written for developers who already build native iOS and Android
-        apps. Structured after the official learning path at docs.flutter.dev. Progress is stored in this
-        browser only — nothing is sent anywhere.
+        A self-paced companion for Flutter, written for developers who already build for iOS, Android or
+        Vue — with a vocabulary map for those already fluent in a declarative framework. Structured after
+        the official learning path at docs.flutter.dev. Progress is stored in this browser only — nothing
+        is sent anywhere.
       </p>
     </footer>
   </main>
